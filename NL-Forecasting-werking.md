@@ -1,6 +1,6 @@
 # Hoe de forecasting werkt
 
-*Geldt voor Forecasting 2026.10.1 · gebaseerd op Gielz v20261007*
+*Geldt voor Forecasting 2026.10.2 · gebaseerd op Gielz v20261007*
 
 De modus **Dynamisch NOM + Forecasting** werkt als Dynamisch NOM (nul op de meter), met één verschil: de accu laadt uit het net alleen **zoveel als nodig is** en alleen op de **momenten waarop dat loont**. Daarvoor kijkt de planner naar je zonvoorspelling, je eigen verbruik en de stroomprijzen van vandaag en morgen.
 
@@ -75,7 +75,7 @@ Tijdens het laden geldt een lagere drempel om door te gaan (0,05 kWh) dan om te 
 | Gegeven | Bron | Wanneer bruikbaar |
 |---|---|---|
 | **Dagverbruik** | Import − export + zonproductie − accu laden + accu ontladen, over de beschikbare historie (max. 7 dagen) | Vanaf ongeveer 2 uur na installatie; elke dag nauwkeuriger. De eerste 2 uur geldt een startwaarde van 8 kWh. |
-| **Verbruiksprofiel per uur** | Elk heel uur het verbruik van het afgelopen uur, als voortschrijdend gemiddelde per uur van de dag, apart voor werkdag en weekend | Per uur na 3 werkdag- of 2 weekendmetingen; tot dan het daggemiddelde voor dat uur. |
+| **Verbruiksprofiel per uur** | Elk heel uur het verbruik van het afgelopen uur, als voortschrijdend gemiddelde per uur van de dag, apart voor werkdag en weekend | Per uur na 3 werkdag- of 2 weekendmetingen; tot dan het daggemiddelde voor dat uur. Daarna weegt elke nieuwe meting 10% mee op werkdagen (geheugen ongeveer 2 weken) en 20% in het weekend (ongeveer 2,5 week, want er zijn minder weekenddagen). |
 | **Zelfverbruik zon** | Zonproductie − teruglevering uit zon − laden uit zon | Dag 1 als percentage van de productie; vanaf 1 dag historie in kWh per dag. Tot de eerste zonproductie: 30%. |
 | **Net-import en -export** | De kWh-tellers van je P1-meter (automatisch herkend) | Direct. Zonder herkende meter: berekend uit het vermogen. |
 | **Rendement** | RTE totaal van Gielz | Direct, zodra RTE totaal tussen 60% en 100% ligt. |

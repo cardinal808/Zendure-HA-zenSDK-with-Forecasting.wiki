@@ -1,0 +1,85 @@
+# Hoe de forecasting werkt
+
+*Geldt voor Forecasting 2026.10.1 · gebaseerd op Gielz v20261007*
+
+De modus **Dynamisch NOM + Forecasting** werkt als Dynamisch NOM (nul op de meter), met één verschil: de accu laadt uit het net alleen **zoveel als nodig is** en alleen op de **momenten waarop dat loont**. Daarvoor kijkt de planner naar je zonvoorspelling, je eigen verbruik en de stroomprijzen van vandaag en morgen.
+
+## Het idee in één zin
+
+> Laad goedkoop precies genoeg om de dure uren te overbruggen tot er weer goedkope stroom of genoeg zon is, en laat de rest over aan de zon.
+
+## De planner
+
+De planner (`sensor.zendure_forecast_plan`) rekent **elke minuut** opnieuw, en direct na een wijziging in de instellingen, prijzen of het laadpercentage. Met de knop **Herberekenen** op het dashboard forceer je een nieuwe berekening.
+
+Bij elke berekening doorloopt hij deze stappen:
+
+1. **Hoeveel energie is er nodig?**
+   - Tot wanneer moet de accu het huis voeden? Dat is het *overbruggen tot*-moment: het goedkoopste laadmoment van morgen, of, als er morgen genoeg zon komt, 2 uur na zonsopkomst.
+   - Hoeveel verbruik je in die tijd? Dat komt uit je **verbruiksprofiel per uur** (werkdag of weekend), of, zolang dat nog geleerd wordt, uit je gemiddelde dagverbruik.
+   - Hoeveel daarvan dekt de zon direct, en hoeveel zon-overschot gaat naar de accu?
+2. **Wat is het doel?** Het verwachte batterijgebruik plus de **laadmarge**, hooguit een volle accu. In scenario B (zie hieronder): zo vol mogelijk.
+3. **Hoeveel moet er uit het net?** Het doel min wat er al in de accu zit, min de verwachte zon naar de accu, gecorrigeerd voor het laadverlies.
+4. **Wanneer laden?** De goedkoopste prijsslots die door het **rendementsfilter** komen.
+5. **Pad-check:** haalt de accu dat laadmoment, of ontstaat er onderweg een duur gat? Zo ja, dan plant hij extra laadslots vóór het gat.
+
+### Scenario A en B
+
+| Scenario | Wanneer | Wat de planner doet |
+|---|---|---|
+| **A** | Morgen is goedkoper of even duur, of de prijzen van morgen zijn nog niet bekend (het patroon van vandaag wordt dan aangehouden) | Alleen **overbruggen**: genoeg laden tot het goedkope moment van morgen of tot er voldoende zon is, plus de marge. |
+| **B** | Morgen is duurder (verschil groter dan je minimale spread) | **Zo vol mogelijk** laden, mits de prijs nu lager is dan het goedkoopste laadmoment van morgen. |
+
+De prijzen van morgen zijn meestal rond 14:00 bekend. Daarna rekent de planner met de echte prijzen in plaats van het patroon van vandaag.
+
+### Rendementsfilter
+
+Opgeslagen energie levert minder op dan je erin stopt, door het laad- en ontlaadverlies (de *round trip*). Een laadslot telt alleen mee als het **na dat verlies nog goedkoper** is dan de stroom die het later vervangt. In scenario A moet het slot bovendien onder het daggemiddelde liggen.
+
+Het rendement komt uit **RTE totaal** van Gielz: alle kWh die de accu heeft geleverd, gedeeld door alle kWh die erin zijn gegaan. Dat wordt gelijk verdeeld over laden en ontladen. Bij een RTE van 88,6% is dat 94,1% per richting. Is RTE totaal (nog) niet bruikbaar, dan gebruikt de planner de 24-uursgemiddelden van de efficiëntie, en anders 92% per richting.
+
+**Voorbeeld.** Nachtprijs €0,41, ochtendprijs €0,55, round trip 88,6%. Eén geleverde kWh uit de nacht kost dan €0,41 / 0,886 = €0,46. Dat is goedkoper dan €0,55, dus laden loont.
+
+### Pad-check
+
+Een totale energiebalans zegt niets over het **moment**. De accu kan 's ochtends leeg zijn, terwijl de zon het verbruik pas uren later dekt. In dat *gat* koopt het huis stroom in, vaak tegen de ochtend- of avondpiek. De pad-check:
+
+1. berekent wanneer de accu **leeg** raakt (met je verbruiksprofiel per uur);
+2. bepaalt tot wanneer het gat duurt: het eerste geplande laadslot, het moment dat de **zon het verbruik dekt** (uit de Solcast-detailvoorspelling, anders 3 uur na zonsopkomst), of het einde van de overbrugging, wat het eerst komt;
+3. kijkt welke kwartieren in dat gat **duur** zijn;
+4. plant voor elk duur kwartier de goedkoopste laadslots die **ervóór** liggen en na verlies goedkoper zijn. Een laadslot ná de piek helpt de piek niet.
+
+De pad-check werkt ook als er verder niets geladen hoeft te worden. Hij kijkt ook naar de prijzen van morgen, zodra die bekend zijn. Een gat korter dan 15 minuten, of met minder dan 0,2 kWh in dure kwartieren, wordt genegeerd.
+
+### Goedkoop dal: ontladen vasthouden (optioneel)
+
+Met **Niet ontladen in goedkoop dal** aan houdt de accu zijn energie vast als de prijs nu in een dal zit en er nog uit het net bijgeladen moet worden. Het huis gebruikt dan de goedkope netstroom, en de accu bewaart zijn lading voor de dure uren.
+
+Een dal is een prijs onder (laagste dagprijs / rendement) en onder het daggemiddelde.
+
+## Statussen
+
+| Status | Betekenis | Wat de automation doet |
+|---|---|---|
+| **Laden** | Het huidige prijsslot is een gepland laadslot. | Laadt uit het net met het ingestelde maximale oplaadvermogen. |
+| **Wachten** | Er zijn laadslots gepland, maar niet nu. | Nul op de meter: zon-overschot naar de accu, tekort uit de accu. |
+| **Niet nodig** | Accu en verwachte zon zijn genoeg; minder dan 0,3 kWh netladen nodig. | Nul op de meter. |
+| **Niet gunstig** | Er is wel netladen nodig, maar geen enkel slot is (na verlies) goedkoper dan de stroom die het vervangt. | Nul op de meter; het huis koopt waar nodig direct in, want dat is goedkoper dan eerst opslaan. |
+| **Geen prijzen** | De prijzen van Nord Pool zijn niet beschikbaar. | Er wordt niets gepland. |
+| **Geen batterijdata** | Capaciteit of laadpercentage van de accu is onbekend. | Er wordt niets gepland. |
+
+Tijdens het laden geldt een lagere drempel om door te gaan (0,05 kWh) dan om te beginnen (0,3 kWh). Zo blijft hij niet aan- en uitschakelen rond de grens.
+
+## Wat de planner leert
+
+| Gegeven | Bron | Wanneer bruikbaar |
+|---|---|---|
+| **Dagverbruik** | Import − export + zonproductie − accu laden + accu ontladen, over de beschikbare historie (max. 7 dagen) | Vanaf ongeveer 2 uur na installatie; elke dag nauwkeuriger. De eerste 2 uur geldt een startwaarde van 8 kWh. |
+| **Verbruiksprofiel per uur** | Elk heel uur het verbruik van het afgelopen uur, als voortschrijdend gemiddelde per uur van de dag, apart voor werkdag en weekend | Per uur na 3 werkdag- of 2 weekendmetingen; tot dan het daggemiddelde voor dat uur. |
+| **Zelfverbruik zon** | Zonproductie − teruglevering uit zon − laden uit zon | Dag 1 als percentage van de productie; vanaf 1 dag historie in kWh per dag. Tot de eerste zonproductie: 30%. |
+| **Net-import en -export** | De kWh-tellers van je P1-meter (automatisch herkend) | Direct. Zonder herkende meter: berekend uit het vermogen. |
+| **Rendement** | RTE totaal van Gielz | Direct, zodra RTE totaal tussen 60% en 100% ligt. |
+
+Feestdagen: heb je de Workday-integratie (`binary_sensor.workday_sensor`), dan bepaalt die wat een werkdag is. Anders geldt maandag tot en met vrijdag.
+
+Zie ook: [Configuratie](NL-Configuratie) · [Dashboard](NL-Dashboard) · [Veelgestelde vragen](NL-Veelgestelde-vragen)

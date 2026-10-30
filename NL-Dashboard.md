@@ -1,6 +1,6 @@
 # Dashboard
 
-*Geldt voor Forecasting 2026.10.1 · gebaseerd op Gielz v20261007*
+*Geldt voor Forecasting 2026.10.2 · gebaseerd op Gielz v20261007*
 
 De forecasting voegt op het tabblad **Zendure** de secties **Forecasting** en **Plan Tijdlijn** toe, en op het tabblad **Configuratie** het blok **Configuratie (Forecasting)**. Alles is te tonen of te verbergen met **Forecasting Tonen Op Dashboard**.
 
@@ -27,7 +27,6 @@ Een blauwe melding betekent dat de modus *Dynamisch NOM + Forecasting* niet acti
 | **Overbruggen tot** | Tot wanneer de accu het huis moet voeden: het goedkoopste moment van morgen, of 2 uur na zonsopkomst als er genoeg zon komt. |
 | **Verwacht batterijgebruik** | Wat de accu (of het net) in die tijd moet leveren, na aftrek van de zon die direct verbruikt wordt. |
 | **Verwachte zon naar batterij** | Zon-overschot dat de accu nog kan opnemen; tussen haakjes de zon die nog verwacht wordt en het deel dat direct verbruikt wordt. |
-| **Laadmarge** | De buffer uit de configuratie, in % en kWh. |
 | **Laadvermogen in planning** | Vermogen per laadslot, de prijs van nu, en "(goedkoop dal)" als de prijs nu in een dal zit. |
 | **Nog uit het net laden** | Volgens de energiebalans, met de geplande slots, de prijs per slot en de geschatte kosten. "Laden loont nu niet" = er is geen slot dat na verlies goedkoper is. |
 | **Pad-check** | Alleen als er een gat is: wanneer de accu leeg raakt, tot wanneer het gat duurt, vanaf wanneer de zon het verbruik dekt (en de bron daarvan), hoeveel kWh er in het gat ingekocht wordt, hoeveel daarvan in dure kwartieren, en hoeveel extra laadslots ervoor gepland zijn. |
@@ -40,7 +39,7 @@ Een blauwe melding betekent dat de modus *Dynamisch NOM + Forecasting* niet acti
 | **Goedkoopste laadmoment** | Begin van de goedkoopste periode van morgen, en het prijsverschil met vandaag. Positief = morgen duurder (scenario B). |
 | **Zon morgen** | Verwachte zon (na de betrouwbaarheidscorrectie) en hoeveel daarvan direct verbruikt wordt. |
 | **Verwacht batterijgebruik** | Wat de accu morgen moet leveren, en hoeveel zon er naar de accu gaat. |
-| **Indicatie netladen morgen** | Hoeveel er morgen waarschijnlijk uit het net geladen wordt. Indicatief: het echte plan voor morgen maakt hij na middernacht. |
+| **Indicatie netladen morgen** | Hoeveel er morgen waarschijnlijk uit het net geladen wordt, met de laadmomenten (aaneengesloten kwartieren samengevoegd, met de gemiddelde prijs per blok). Dezelfde momenten zie je als blauw laden in de Plan Tijdlijn. Indicatief: het echte plan voor morgen maakt hij na middernacht. |
 
 ## Forecast Instellingen (tegels)
 
@@ -58,7 +57,6 @@ Zon resterend vandaag, Zon morgen, Zelfverbruik zon (met bron), Laadmarge, Gemid
 | **Direct zonverbruik** | Direct verbruikte zon in kWh per dag, en het toegepaste percentage voor vandaag en morgen. |
 | **Rendement** | Laden, ontladen en samen (round trip), met de bron (RTE totaal). |
 | **Verbruik per uur** | Of het profiel al gebruikt wordt, het verwachte verbruik voor de komende 24 uur, hoeveel van de 48 uren (24 werkdag + 24 weekend) al geleerd zijn, en de laatste meting. |
-| **Laadvermogen** | Het ingestelde maximale oplaadvermogen. |
 
 ## Verbruiksprofiel
 

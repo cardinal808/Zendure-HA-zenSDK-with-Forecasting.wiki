@@ -1,6 +1,6 @@
 # How the forecasting works
 
-*Applies to Forecasting 2026.10.1 · based on Gielz v20261007*
+*Applies to Forecasting 2026.10.2 · based on Gielz v20261007*
 
 The mode **Dynamic Smart Matching + Forecasting** works like Dynamic Smart Matching (zero on the meter), with one difference: the battery charges from the grid **only as much as needed** and only at the **moments when it pays off**. To do so, the planner looks at your solar forecast, your own usage and the electricity prices of today and tomorrow.
 
@@ -75,7 +75,7 @@ While charging, the threshold to continue (0.05 kWh) is lower than the threshold
 | Data | Source | When usable |
 |---|---|---|
 | **Daily usage** | Import − export + solar production − battery charge + battery discharge, over the available history (max. 7 days) | From about 2 hours after installation; more accurate every day. The first 2 hours a starting value of 8 kWh applies. |
-| **Usage profile per hour** | Every full hour the usage of the past hour, as a moving average per hour of the day, separately for workdays and weekends | Per hour after 3 workday or 2 weekend measurements; until then the day average for that hour. |
+| **Usage profile per hour** | Every full hour the usage of the past hour, as a moving average per hour of the day, separately for workdays and weekends | Per hour after 3 workday or 2 weekend measurements; until then the day average for that hour. After that each new measurement counts for 10% on workdays (memory about 2 weeks) and 20% at weekends (about 2.5 weeks, as there are fewer weekend days). |
 | **Solar self-consumption** | Solar production − export from solar − charging from solar | Day 1 as a percentage of production; from 1 day of history in kWh per day. Until the first solar production: 30%. |
 | **Grid import and export** | The kWh counters of your P1 meter (detected automatically) | Immediately. Without a detected meter: calculated from power. |
 | **Efficiency** | Gielz's total RTE | Immediately, once the total RTE is between 60% and 100%. |

@@ -1,6 +1,6 @@
 # Dashboard
 
-*Applies to Forecasting 2026.10.1 · based on Gielz v20261007*
+*Applies to Forecasting 2026.10.2 · based on Gielz v20261007*
 
 The forecasting adds the sections **Forecasting** and **Plan Timeline** to the **Zendure** tab, and the block **Configuration (Forecasting)** to the **Settings** tab. Everything can be shown or hidden with **Show Forecasting On Dashboard**.
 
@@ -27,7 +27,6 @@ A blue notice means the mode *Dynamic Smart Matching + Forecasting* is not activ
 | **Bridge until** | Until when the battery must power the house: tomorrow's cheapest moment, or 2 hours after sunrise if there will be enough sun. |
 | **Expected battery usage** | What the battery (or the grid) must supply in that time, after the solar that is used directly. |
 | **Expected solar to battery** | Solar surplus the battery can still absorb; in brackets the solar still expected and the share used directly. |
-| **Charge margin** | The buffer from the configuration, in % and kWh. |
 | **Charge power in plan** | Power per charge slot, the current price, and "(cheap dip)" if the price is in a dip right now. |
 | **Still to charge from the grid** | According to the energy balance, with the planned slots, price per slot and estimated cost. "Charging does not pay off now" = no slot is cheaper after loss. |
 | **Path check** | Only when there is a gap: when the battery runs empty, until when the gap lasts, from when the sun covers usage (and its source), how many kWh are bought in the gap, how much of that in expensive quarters, and how many extra charge slots are planned before it. |
@@ -40,7 +39,7 @@ A blue notice means the mode *Dynamic Smart Matching + Forecasting* is not activ
 | **Cheapest charging moment** | Start of tomorrow's cheapest period, and the price difference with today. Positive = tomorrow more expensive (scenario B). |
 | **Solar tomorrow** | Expected solar (after the reliability correction) and how much of it is used directly. |
 | **Expected battery usage** | What the battery must supply tomorrow, and how much solar goes to the battery. |
-| **Estimated grid charge tomorrow** | How much will probably be charged from the grid tomorrow. Indicative: the real plan for tomorrow is made after midnight. |
+| **Estimated grid charge tomorrow** | How much will probably be charged from the grid tomorrow, with the charging moments (adjacent quarters merged, with the average price per block). The same moments show as blue charging in the Plan Timeline. Indicative: the real plan for tomorrow is made after midnight. |
 
 ## Forecast Settings (tiles)
 
@@ -58,7 +57,6 @@ Solar remaining today, Solar tomorrow, Solar self-consumption (with source), Cha
 | **Direct solar usage** | Directly used solar in kWh per day, and the applied percentage for today and tomorrow. |
 | **Efficiency** | Charging, discharging and combined (round trip), with the source (total RTE). |
 | **Usage per hour** | Whether the profile is used yet, the expected usage for the next 24 hours, how many of the 48 hours (24 workday + 24 weekend) have been learned, and the last measurement. |
-| **Charge power** | The configured maximum charge power. |
 
 ## Usage Profile
 

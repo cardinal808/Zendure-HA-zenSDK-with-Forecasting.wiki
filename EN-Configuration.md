@@ -1,6 +1,6 @@
 # Configuration
 
-*Applies to Forecasting 2026.10.1 · based on Gielz v20261007*
+*Applies to Forecasting 2026.11.1 · based on Gielz v20261007*
 
 ## Choosing the mode
 
@@ -17,9 +17,26 @@ On the **Settings** tab, block **Configuration (Forecasting)**:
 | **Solar panels production sensor (total kWh)** | An increasing total counter of your solar panels, used to calculate self-consumption and daily usage. | For example your inverter's energy counter (SolarEdge, Enphase, …). Wh and MWh are converted automatically. |
 | **Battery charge margin %** | Extra buffer on top of the expected battery usage, as a percentage of battery capacity. Absorbs forecast errors. | 10% is a good middle ground. Higher: less chance of expensive purchases, but more often unnecessary charging (with loss). Lower: tighter, more risk. |
 | **Solar forecast reliability %** | The solar forecast is multiplied by this percentage. 0 = 100%. | 80% if your forecast is often too optimistic. Set it to 100% if it is accurate. |
-| **Hold discharge in cheap dip** | Holds the battery during a cheap dip when charging is still needed (see [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional)). | On if your prices have a clear dip and clear peaks. |
+| **Hold discharge in cheap dip** | Holds the battery during a cheap dip when charging is still needed (see [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional)). The path check takes it into account. | On if your prices have a clear dip and clear peaks. |
 
 **Why Solcast?** Solcast gives a forecast per half hour (`detailedForecast`). With it the planner knows when the sun will cover your usage, which the path check uses. Without it, it assumes sunrise + 3 hours. The "Solar" row in the Plan Timeline also needs the detailed forecast.
+
+## Configuration (Savings)
+
+On the **Settings** tab, block **Configuration (Savings)**. Enter all-in prices per kWh (including energy tax and VAT).
+
+| Setting | What it does |
+|---|---|
+| **Fixed supply tariff** | The supply price of a fixed or variable contract, to compare with. |
+| **Fixed feed-in tariff** | The feed-in price with that contract. With full net metering equal to the supply price. |
+| **Dynamic supply markup** | Markup on top of the price from the Nord Pool sensor. If your sensor is already all-in, leave it at 0. |
+| **Dynamic feed-in markup** | Fixed amount per kWh on feed-in; negative if the supplier deducts something. |
+| **Dynamic feed-in bonus %** | Percentage of the market price added on feed-in, only when that price is positive. |
+| **Battery purchase price** | What the battery with inverter and installation cost. Needed for the payback time. |
+| **Battery already earned back (before measuring)** | Optional: what the battery earned before this measurement started. |
+| **Restart total** | Only resets the total; day, month and year continue. |
+
+Savings are counted from the moment the package runs; earlier periods are not calculated afterwards.
 
 ## What no longer needs to be set
 
@@ -39,13 +56,13 @@ On the **Settings** tab, block **Configuration (Forecasting)**:
 | **Max. discharge power** | Used in the Plan Timeline. |
 | **Minimal spread** | Minimum price difference for scenario B and for a charge slot (after loss). |
 | **15-minute prices** | Calculate per quarter or per hour. |
-| **Nord Pool sensor** | Today's and tomorrow's prices. |
+| **Nord Pool sensor** | Today's and tomorrow's prices (also used for the savings). |
 | **Min./max. state of charge** | Determine the usable battery capacity. |
 
 ## Configuration (Dashboard)
 
-- **Show Forecasting On Dashboard**: shows or hides the forecasting sections and the configuration block.
-- Gielz's general **help texts** also apply to the forecasting sections.
+- **Show Forecasting On Dashboard**: shows or hides the forecasting sections and the configuration blocks for Forecasting and Savings.
+- Gielz's general **help texts** also apply to the forecasting and savings sections.
 
 ## Fixed values
 

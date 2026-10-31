@@ -1,93 +1,93 @@
 # Dashboard
 
-*Applies to Forecasting 2026.11.1 · based on Gielz v20261007*
+*Geldt voor Forecasting 2026.11.1 · gebaseerd op Gielz v20261007*
 
-The forecasting adds the sections **Forecasting**, **Usage Profile** and **Plan Timeline** to the **Zendure** tab, a **Savings** tab, and the blocks **Configuration (Forecasting)** and **Configuration (Savings)** to the **Settings** tab. Everything can be shown or hidden with **Show Forecasting On Dashboard**.
+De forecasting voegt op het tabblad **Zendure** de secties **Forecasting**, **Verbruiksprofiel** en **Plan Tijdlijn** toe, een tabblad **Besparing**, en op het tabblad **Configuratie** de blokken **Configuratie (Forecasting)** en **Configuratie (Besparing)**. Alles is te tonen of te verbergen met **Forecasting Tonen Op Dashboard**.
 
-## Header of the Forecasting section
+## Kop van de sectie Forecasting
 
-- **State** (`sensor.zendure_forecast_plan`): Charge, Waiting, Not needed, Not favorable, No prices or No battery data. See [states](EN-How-forecasting-works#states).
-- **Grid charge**: how many kWh still need to be charged from the grid today.
-- **Recalculate**: forces a new calculation right away; otherwise it happens every minute.
+- **Status** (`sensor.zendure_forecast_plan`): Laden, Wachten, Niet nodig, Niet gunstig, Geen prijzen of Geen batterijdata. Zie [statussen](NL-Forecasting-werking#statussen).
+- **Netladen**: hoeveel kWh er vandaag nog uit het net geladen moet worden.
+- **Herberekenen**: forceert direct een nieuwe berekening, anders gebeurt dat elke minuut.
 
-A blue notice means the mode *Dynamic Smart Matching + Forecasting* is not active: the plan is then a simulation. An orange notice means a solar forecast sensor is missing; that solar then counts as 0 kWh.
+Een blauwe melding betekent dat de modus *Dynamisch NOM + Forecasting* niet actief is: het plan is dan een simulatie. Een oranje melding betekent dat een zon-forecast sensor ontbreekt; die zon telt dan als 0 kWh.
 
-## The plan
+## Het plan
 
-- **Scenario**: A (bridge) or B (as full as possible), and whether tomorrow's prices are known yet.
-- **Plan**: the plan in plain language: what is happening now, the next charge block (when, how long and how much), or why charging does not pay off now, and what happens after midnight or after 14:00.
+- **Scenario**: A (overbruggen) of B (zo vol mogelijk), en of de prijzen van morgen al bekend zijn.
+- **Plan**: het plan in gewone taal: wat er nu gebeurt, het volgende laadblok (wanneer, hoe lang en hoeveel), of waarom laden nu niet loont, en wat er na middernacht of na 14:00 gebeurt.
 
-### Today
+### Vandaag
 
-- **Battery now**: usable energy in the battery, above the minimum state of charge, and the maximum.
-- **Today's plan runs until**: the start of tomorrow's cheap hours (or 2 hours after sunrise if enough sun is coming). After that it plans again with tomorrow's prices.
-- **Expected usage until end of bridge (after direct solar)**: what the house needs until then, after the solar used directly. The battery and the planned charging cover the expensive hours; the house buys the rest directly from the grid.
-- **Expected solar to battery**: solar surplus the battery can still take; in brackets the solar still expected and the part used directly.
-- **Price now**: the price at this moment. In a cheap dip with the dip hold on, it says the battery is being saved.
-- **Charge from the grid**: how many kWh are planned, at what power and the estimated cost, or *nothing planned*. If the energy balance is larger than what is planned, it explains why the rest is not stored: buying directly from the grid is then cheaper after losses.
-- **Path check**: only when there is a gap: when the battery runs empty, until when it looks, whether and from when the sun covers usage, how many kWh are bought in the gap, how much of that in expensive quarters, and how many charge slots are planned for it.
-- **Charge today HH:MM–HH:MM**: one line per charge block (adjacent slots merged): how many minutes, about how many kWh and the average price.
+- **Batterij nu**: bruikbare energie in de accu, boven het minimale laadpercentage, en het maximum.
+- **Plan van vandaag loopt tot**: het begin van de goedkope uren van morgen (of 2 uur na zonsopkomst als er genoeg zon komt). Daarna plant hij opnieuw met de prijzen van morgen.
+- **Verwacht verbruik tot einde overbrugging (na directe zon)**: wat het huis tot dan nodig heeft, na aftrek van de zon die direct verbruikt wordt. De accu en het geplande laden dekken de dure uren; de rest koopt het huis direct uit het net.
+- **Verwachte zon naar batterij**: zon-overschot dat de accu nog kan opnemen; tussen haakjes de zon die nog verwacht wordt en het deel dat direct verbruikt wordt.
+- **Prijs nu**: de prijs van dit moment. In een goedkoop dal met de dal-blokkade aan staat erbij dat de accu nu gespaard wordt.
+- **Uit het net laden**: hoeveel kWh er gepland is, met welk vermogen en de geschatte kosten, of *niets gepland*. Is de energiebalans groter dan wat er gepland is, dan staat erbij waarom de rest niet wordt opgeslagen: direct uit het net kopen is dan na verlies goedkoper.
+- **Pad-check**: alleen als er een gat is: wanneer de accu leeg raakt, tot wanneer hij kijkt, of en vanaf wanneer de zon het verbruik dekt, hoeveel kWh er in het gat ingekocht wordt, hoeveel daarvan in dure kwartieren, en hoeveel laadslots daarvoor gepland zijn.
+- **Laden vandaag HH:MM–HH:MM**: één regel per laadblok (aaneengesloten slots samengevoegd): hoeveel minuten, ongeveer hoeveel kWh en de gemiddelde prijs.
 
-### Tomorrow
+### Morgen
 
-- **Tomorrow's prices known**: yes from about 14:00; until then it uses today's pattern.
-- **Cheapest hours tomorrow vs. today**: the price difference. Positive = tomorrow more expensive (scenario B).
-- **Solar tomorrow**: expected solar (after the reliability correction), how much of it is used directly and how much goes to the battery.
-- **Expected usage tomorrow (after direct solar)**: how much of it comes from the battery (in the expensive quarter hours) and how much the house buys directly from the grid, because in those hours that is cheaper than storing first.
-- **Estimated grid charge tomorrow**: how much will probably be charged from the grid tomorrow for the expensive quarter hours, or *nothing*. Below it one **Charge tomorrow** line per charge block, with minutes, kWh and average price. The same blocks show as green charging in the Plan Timeline. Indicative: the real plan for tomorrow is made after midnight.
+- **Prijzen morgen bekend**: ja vanaf ongeveer 14:00; tot dan rekent hij met het patroon van vandaag.
+- **Goedkoopste uren morgen t.o.v. vandaag**: het prijsverschil. Positief = morgen duurder (scenario B).
+- **Zon morgen**: verwachte zon (na de betrouwbaarheidscorrectie), hoeveel daarvan direct verbruikt wordt en hoeveel naar de accu gaat.
+- **Verwacht verbruik morgen (na directe zon)**: hoeveel daarvan uit de accu komt (in de dure kwartieren) en hoeveel het huis direct uit het net koopt, omdat dat in die uren goedkoper is dan eerst opslaan.
+- **Indicatie netladen morgen**: hoeveel er morgen waarschijnlijk uit het net geladen wordt voor de dure kwartieren, of *niets*. Daaronder per laadblok een regel **Laden morgen**, met minuten, kWh en gemiddelde prijs. Dezelfde blokken zie je als groen laden in de Plan Tijdlijn. Indicatief: het echte plan voor morgen maakt hij na middernacht.
 
-## Collected data (last 7 days)
+## Verzamelde gegevens (afgelopen 7 dagen)
 
-A separate card below the plan.
+Een eigen kaart onder het plan.
 
-| Line | Meaning |
+| Regel | Betekenis |
 |---|---|
-| **History available** | How many of the 7 days have been measured. |
-| **Solar production** | Total production and how it is split: used directly, to the battery, exported. |
-| **Grid** | Import and export, with the source: the P1 meter or a calculation from power. |
-| **Battery** | Charged and discharged kWh. |
-| **Average usage** | Your daily usage, with the source and how many days of history. |
-| **Direct solar usage** | Directly used solar in kWh per day, and the applied percentage for today and tomorrow. |
-| **Efficiency** | Charging, discharging and combined (round trip), with the source (total RTE). |
-| **Usage per hour** | Whether the profile is used yet, the expected usage for the next 24 hours, how many of the 48 hours (24 workday + 24 weekend) have been learned, and the last measurement. |
+| **Historie beschikbaar** | Hoeveel van de 7 dagen er al gemeten zijn. |
+| **Zonproductie** | Totale productie, en hoe die verdeeld is: direct verbruikt, naar de accu, teruggeleverd. |
+| **Net** | Import en export, met de bron: de P1-meter of een berekening uit het vermogen. |
+| **Accu** | Geladen en ontladen kWh. |
+| **Gemiddeld gebruik** | Je dagverbruik, met de bron en hoeveel dagen historie. |
+| **Direct zonverbruik** | Direct verbruikte zon in kWh per dag, en het toegepaste percentage voor vandaag en morgen. |
+| **Rendement** | Laden, ontladen en samen (round trip), met de bron (RTE totaal). |
+| **Verbruik per uur** | Of het profiel al gebruikt wordt, het verwachte verbruik voor de komende 24 uur, hoeveel van de 48 uren (24 werkdag + 24 weekend) al geleerd zijn, en de laatste meting. |
 
-## Usage Profile
+## Verbruiksprofiel
 
-In the second section (below Import | Export). Bar chart with your average usage per hour, for workdays (green) and weekends (grey). After a few days you will see your own pattern, for example the peak around dinner time.
+In de tweede sectie (onder Import | Export). Staafgrafiek met je gemiddelde verbruik per uur, voor werkdagen (groen) en het weekend (grijs). Na een paar dagen zie je je eigen patroon, bijvoorbeeld de piek rond etenstijd.
 
-## Plan Timeline
+## Plan Tijdlijn
 
-Four rows on one time axis, 36 hours ahead, with a dotted line for now. Hover over a row for the values.
+Vier rijen op één tijdas, 36 uur vooruit, met een stippellijn voor nu. Ga met de muis over een rij voor de waarden.
 
-| Row | What you see |
+| Rij | Wat je ziet |
 |---|---|
-| **Price €/kWh** | Colours as in Gielz: **green = planned charging**, red = expensive (Gielz's most expensive periods), grey = other, light grey = price not known yet (today's pattern). |
-| **Solar and usage** | Yellow columns: expected solar. Line: expected usage (from the profile). |
-| **Battery and state of charge** | Blue = charging from the grid, yellow = charging from solar, orange = discharging. White line = expected state of charge. |
-| **Grid** | Purple = import, grey = export. |
+| **Prijs €/kWh** | Kleuren zoals Gielz: **groen = gepland laden**, rood = duur (de duurste periodes van Gielz), grijs = overig, lichtgrijs = prijs nog onbekend (patroon van vandaag). |
+| **Zon en verbruik** | Gele kolommen: verwachte zon. Lijn: verwacht verbruik (uit het profiel). |
+| **Accu en laadpercentage** | Blauw = laden uit het net, geel = laden uit zon, oranje = ontladen. Witte lijn = verwacht laadpercentage. |
+| **Net** | Paars = import, grijs = export. |
 
-The timeline is a forecast. Tomorrow's charging is indicative, the dip hold is not included, and solar only appears with a Solcast detailed forecast.
+De tijdlijn is een voorspelling. Het laden van morgen is indicatief, de dal-blokkade zit er niet in, en zon verschijnt alleen met een Solcast-detailvoorspelling.
 
-## Savings tab
+## Tabblad Besparing
 
-Every quarter hour your usage is settled at the fixed tariff and at the dynamic price of that moment, with and without solar and battery. Export counts at the feed-in price. Fixed costs (standing charges, grid fees, tax credits) are not included; they are the same in every situation.
+Elk kwartier wordt je verbruik verrekend tegen het vaste tarief en tegen de dynamische prijs van dat moment, met en zonder zon en accu. Teruglevering telt tegen de terugleverprijs. Vaste kosten (vastrecht, netbeheer, heffingskorting) zitten er niet in; die zijn in alle situaties gelijk.
 
-- **Tiles Today, This month, This year, Total**: what you save compared with a fixed contract without solar and battery.
-- **Overview**: the savings per period, split into *by solar*, *by dynamic tariff* and *by battery and smart charging*, with what you would have paid on a fixed contract without solar and battery and what you actually paid. Below it usage, solar, import and export in kWh.
-- **Cost per situation**: what you would have paid per month, year and total in six situations (no solar or battery, solar only, solar + battery; each fixed and dynamic). Your situation is in bold.
-- **Savings per day and per month**: charts from the statistics; they run about an hour behind on average.
-- **Battery payback time**: the total payback time, how many years to go, a progress bar and the amounts. Based on the savings by battery and smart charging with a dynamic contract; most reliable after a year of measuring.
+- **Tegels Vandaag, Deze maand, Dit jaar, Totaal**: wat je bespaart ten opzichte van een vast contract zonder zon en accu.
+- **Overzicht**: de besparing per periode, opgesplitst naar *door zon*, *door dynamisch tarief* en *door accu en slim laden*, met wat je op een vast contract zonder zon en accu had betaald en wat je werkelijk betaalde. Daaronder verbruik, zon, import en export in kWh.
+- **Kosten per situatie**: wat je per maand, jaar en totaal had betaald in zes situaties (zonder zon en accu, alleen zon, zon + accu; elk vast en dynamisch). Jouw situatie staat vet.
+- **Besparing per dag en per maand**: grafieken uit de statistieken; die lopen gemiddeld een uur achter.
+- **Accu terugverdientijd**: de totale terugverdientijd, hoeveel jaar nog te gaan, een voortgangsbalk en de bedragen. Gebaseerd op de besparing door accu en slim laden bij een dynamisch contract; na een jaar meten het betrouwbaarst.
 
-The tables look better with [card-mod](https://github.com/thomasloven/lovelace-card-mod) (optional). Enter tariffs and battery price under [Configuration (Savings)](EN-Configuration#configuration-savings).
+De tabellen worden mooier opgemaakt met [card-mod](https://github.com/thomasloven/lovelace-card-mod) (optioneel). Tarieven en accuprijs vul je in bij [Configuratie (Besparing)](NL-Configuratie#configuratie-besparing).
 
-## Version
+## Versie
 
-On the **Settings** tab, below Gielz's version, there is a **Forecasting** block:
+Op het tabblad **Configuratie**, onder de versie van Gielz, staat het blok **Forecasting**:
 
-- **Version in use**: `sensor.forecasting_version`;
-- **Version on GitHub**: the latest release;
-- **Release check** (`sensor.forecasting_release_check`): Up-to-date, New release on GitHub, Pre-release Active or Unknown.
+- **Versie in gebruik**: `sensor.forecasting_versie`;
+- **Versie op GitHub**: de nieuwste release;
+- **Releasecheck**: Up-to-date, Nieuwe release op GitHub, Pre-release actief of Onbekend.
 
-The release notes are on the **Releasenotes** tab.
+De releasenotes staan op het tabblad **Releasenotes**.
 
-See also: [How the forecasting works](EN-How-forecasting-works) · [Configuration](EN-Configuration) · [FAQ](EN-FAQ)
+Zie ook: [Hoe de forecasting werkt](NL-Forecasting-werking) · [Configuratie](NL-Configuratie) · [Veelgestelde vragen](NL-Veelgestelde-vragen)

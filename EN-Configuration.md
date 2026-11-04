@@ -1,6 +1,6 @@
 # Configuration
 
-*Applies to Forecasting 2026.11.1 · based on Gielz v20261007*
+*Applies to Forecasting 2026.11.2 · based on Gielz v20261007*
 
 New here? Follow the **[step-by-step guide](#step-by-step)** below first. The [Reference](#reference-all-settings) after it explains each setting on its own.
 
@@ -23,7 +23,7 @@ Gielz's package not working yet? Start with [Gielz's wiki](https://github.com/Gi
 
 ### Step 1: Place the files and restart
 
-1. Put the forecasting and savings package files in the same `packages` folder as Gielz's package file, and replace Gielz's package file with the version from this set.
+1. Put the forecasting and savings package files in the same `packages` folder as Gielz's package file, and replace Gielz's package file with the version from this set. If you do not want to export at a negative price, also add `zendure_negative_price_global.yaml` (see [step 8](#step-8-no-export-at-a-negative-price-optional)).
 2. Replace the automation and the dashboard with the versions from this set (or merge the changes into your own version).
 3. Restart Home Assistant (a full restart, not just a YAML reload: new helpers are added).
 
@@ -36,6 +36,7 @@ Some blocks on the **Settings** tab stay hidden until you switch them on. This i
 On the **Settings** tab, in the dashboard block at the bottom, switch on:
 
 - the **help texts** toggle: shows a short explanation with each block. Useful the first time.
+- the **PV** toggle: shows, among others, the **Configuration (PV)** and **Configuration (Negative Price)** blocks.
 - the **dynamic** toggle: shows, among others, Gielz's block for dynamic prices.
 - **Show Forecasting On Dashboard**: shows **Configuration (Forecasting)** and **Configuration (Savings)** and the forecasting sections on the Zendure tab.
 
@@ -109,7 +110,7 @@ These three set how cautious the planner is. Start with the starting values and 
 
 **Reliability example.** Solcast forecasts 12 kWh tomorrow. At 80% the planner uses 12 × 0.8 = **9.6 kWh**, and charges a bit more from the grid. After a week, compare the forecast with what your panels actually produced (Energy dashboard). If Solcast was about 20% too high every time, set it to 80%. If it is accurate, leave it at 0.
 
-**Hold discharge in cheap dip.** Switch this on if your prices have clear dips and peaks (for example cheap in the afternoon, expensive in the evening). The battery then stays full during the cheap dip and only delivers in the expensive hours. Leave it off for the first week, so you first see how the normal plan behaves. See [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional).
+**Hold discharge in cheap dip.** Switch this on if your prices have clear dips and peaks (for example cheap in the afternoon, expensive in the evening). The battery then stays full during the cheap dip and only delivers in the expensive hours. If the battery will not last until the end of the evening and no charge moment is left, it keeps its charge for the most expensive quarter hours (*smart hold*). Leave it off for the first week, so you first see how the normal plan behaves. See [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional).
 
 ### Step 7: Enter the savings settings (optional)
 
@@ -126,7 +127,29 @@ If you want to see what solar, battery and your dynamic contract bring in, fill 
 
 **Check:** how do you know whether your sensor is all-in? Look at the current price on the Zendure tab. Around € 0.20–0.35 means probably all-in. Around € 0.05–0.15 means the bare market price.
 
-### Step 8: Exclude the chart sensor from the recorder
+### Step 8: No export at a negative price (optional)
+
+Only needed if you placed `zendure_negative_price_global.yaml` (step 1). The module calculates the **feed-in price** per quarter hour: market price + bonus % (only when the market price is positive) + feed-in markup, using the amounts from step 7. So fill those in first. When the feed-in price is negative, the installation does not export.
+
+On the **Settings** tab, block **Configuration (Negative Price)** (below *Configuration (PV)*; visible with the **PV** toggle).
+
+1. Switch on **No export at negative price**. From now on, at a negative price the module turns on Gielz's **PV Export Disabled** and back off afterwards. Charging from solar and discharging to the house keep working.
+2. Do you also have an **external inverter** (for example SolarEdge next to the Zendure)? Set **Number of external inverters** to 1 or 2 and fill in per inverter:
+
+| Limit type | For | Limiter entity | What the module does |
+|---|---|---|---|
+| **Production limit** | SolarEdge, OpenDTU/Hoymiles, APsystems, Fronius Modbus | a `number.*`, e.g. `number.solaredge_modbus_active_power_limit` | Regulates every 10 s on the grid meter: the inverter powers the house but does not export. Also fill in the **power sensor** (W, e.g. `sensor.solaredge_modbus_ac_power`). |
+| **Export limit** | GoodWe, Growatt | a `number.*` with the export limit | Sets the export limit to 0; the inverter regulates on its own meter. |
+| (on/off only) | Enphase | a `switch.*` | Turns the switch off and back on afterwards. |
+| (via actions) | Huawei, Sofar | a `script.*` | Starts the script with `block: true` or `false`. An example is at the top of `zendure_negative_price_global.yaml`. |
+
+The external inverter is only limited when the Zendure cannot absorb the surplus any more (battery full or charging at maximum power). With **2 inverters** the primary (choose the one with a production limit) regulates on the grid meter and the secondary goes fully to its minimum. Afterwards the module restores everything as it was.
+
+**SolarEdge Modbus Multi:** switch on *power control* in the integration options, otherwise the limit entity does not exist.
+
+**Check:** the **Feed-in** badge in the block shows the current feed-in price. At a negative price the red **Export blocked** badge appears and a line is written to the logbook.
+
+### Step 9: Exclude the chart sensor from the recorder
 
 Add this to `configuration.yaml` and restart Home Assistant:
 
@@ -139,7 +162,7 @@ recorder:
 
 Without it you get a warning in the log that the attributes are too large. Nothing breaks, but your database grows for no reason.
 
-### Step 9: Choose the mode and check
+### Step 10: Choose the mode and check
 
 On the **Zendure** tab, choose the mode **Dynamic Smart Matching + Forecasting**. Then look at **Forecasting** on the same tab:
 
@@ -164,17 +187,19 @@ The planner learns from your own house. In the first days it is therefore more c
 | After the first sunny hours | Your own direct solar usage is calculated. |
 | After 3 workdays and 1 weekend | The usage profile per hour is mostly filled: the planner sees your evening peak. Until then it blends the measurements with your daily average. |
 | After 7 days | All data at full strength. A good moment to adjust charge margin and reliability (step 6). |
+| After 2 working weeks and 5 weekend days | The spread of usage within each hour (per quarter hour) counts fully. Until then the planner moves gradually from evenly spread to your own pattern. |
 
 ### Common mistakes
 
 | What you see | Cause | Fix |
 |---|---|---|
 | Block *Configuration (Forecasting)* is missing | Hidden. | Switch on **Show Forecasting On Dashboard** (step 2). |
+| Block *Configuration (Negative Price)* is missing | Hidden, or the package is not placed. | Switch on the **PV** toggle (step 2) and check step 1. |
 | Orange notice about the solar forecast | Display name or typo entered. | Copy the entity ID, starting with `sensor.` (step 5). |
 | Plan charges much more than expected | Solar sensor not found: that solar then counts as 0 kWh. | Check the notice and step 5. |
 | Solar production and self-consumption stay 0 | Daily counter or power sensor entered. | Use a total counter in kWh (step 4). |
 | State *No prices* | Nord Pool sensor empty or wrong. | Step 3. |
-| *"The plan is a simulation"* | The mode is still set to something else. | Choose **Dynamic Smart Matching + Forecasting** (step 9). |
+| *"The plan is a simulation"* | The mode is still set to something else. | Choose **Dynamic Smart Matching + Forecasting** (step 10). |
 | Plan Timeline stays on *Loading…* | apexcharts-card or card-mod missing, or the planner still has to calculate. | Install both via HACS and press **Recalculate**. |
 
 More questions: [FAQ](EN-FAQ).
@@ -196,7 +221,7 @@ On the **Settings** tab, block **Configuration (Forecasting)**:
 | **Solar panels production sensor (total kWh)** | An increasing total counter of your solar panels, used to calculate self-consumption and daily usage. | For example your inverter's energy counter (SolarEdge, Enphase, …). Wh and MWh are converted automatically. Not a daily counter. |
 | **Battery charge margin %** | Extra buffer on top of the expected battery usage, as a percentage of battery capacity (0–50%). Absorbs forecast errors. | 10% is a good middle ground. Higher: less chance of expensive purchases, but more often unnecessary charging (with loss). Lower: tighter, more risk. |
 | **Solar forecast reliability %** | The solar forecast is multiplied by this percentage. 0 = 100%. | 80% if your forecast is often too optimistic. Leave at 0 if it is accurate. |
-| **Hold discharge in cheap dip** | Holds the battery during a cheap dip when charging is still needed (see [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional)). The path check takes it into account. | On if your prices have a clear dip and clear peaks. |
+| **Hold discharge in cheap dip** | Holds the battery during a cheap dip when charging is still needed, and keeps the charge for the most expensive quarter hours if the battery will not last (see [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional)). The path check takes it into account. | On if your prices have a clear dip and clear peaks. |
 
 **Why Solcast?** Solcast gives a forecast per half hour (`detailedForecast`). With it the planner knows when the sun will cover your usage, which the path check uses. Without it, it assumes sunrise + 3 hours. The "Solar" row in the Plan Timeline also needs the detailed forecast.
 
@@ -209,13 +234,28 @@ On the **Settings** tab, block **Configuration (Savings)**. Enter all-in prices 
 | **Fixed supply tariff** | The supply price of a fixed or variable contract, to compare with. |
 | **Fixed feed-in tariff** | The feed-in price with that contract. With full net metering equal to the supply price. |
 | **Dynamic supply markup** | Markup on top of the price from the Nord Pool sensor. If your sensor is already all-in, leave it at 0. |
-| **Dynamic feed-in markup** | Fixed amount per kWh on feed-in; negative if the supplier deducts something. |
-| **Dynamic feed-in bonus %** | Percentage of the market price added on feed-in, only when that price is positive. |
+| **Dynamic feed-in markup** | Fixed amount per kWh on feed-in; negative if the supplier deducts something. Also used for the feed-in price in *Negative Price*. |
+| **Dynamic feed-in bonus %** | Percentage of the market price added on feed-in, only when that price is positive. Also used for the feed-in price in *Negative Price*. |
 | **Battery purchase price** | What the battery with inverter and installation cost. Needed for the payback time. |
 | **Battery already earned back (before measuring)** | Optional: what the battery earned before this measurement started. |
 | **Restart total** | Only resets the total; day, month and year continue. |
 
 Savings are counted from the moment the package runs; earlier periods are not calculated afterwards.
+
+### Configuration (Negative Price)
+
+On the **Settings** tab, block **Configuration (Negative Price)**, below *Configuration (PV)*. Only with `zendure_negative_price_global.yaml`.
+
+| Setting | What it does |
+|---|---|
+| **No export at negative price** | On: at a negative feed-in price Gielz's *PV Export Disabled* is turned on, and back off afterwards. |
+| **Number of external inverters** | 0 = the Zendure only. 1 or 2 = also limit external inverters. |
+| **Limit type** | *Production limit* (regulates on the grid meter) or *Export limit* (goes to 0). Applies to the primary inverter with a `number.*`. |
+| **Inverter limiter entity** | `number.*`, `switch.*` or `script.*` of the (primary) inverter. |
+| **External inverter power sensor (W)** | Production limit only; makes regulating faster and more accurate. Without a sensor it regulates in steps of 5%. |
+| **Inverter limiter entity (secondary)** | With 2 inverters only. Goes fully to its minimum as soon as the Zendure cannot absorb the surplus. |
+
+The module only restores what it changed itself. If you set the number to 0 while something is limited, that is restored first.
 
 ### What no longer needs to be set
 
@@ -223,6 +263,7 @@ Savings are counted from the moment the package runs; earlier periods are not ca
 |---|---|
 | Solar self-consumption | Calculated from day 1 from your own measurements. |
 | Default daily usage | Calculated from about 2 hours after installation; more accurate every day. |
+| Usage per hour and per quarter hour | Learned from your own measurements (see [How the forecasting works](EN-How-forecasting-works#what-the-planner-learns)). |
 | P1 counters | Detected automatically: SlimmeLezer/ESPHome DSMR (`sensor.energy_consumed_tariff_1/2`, `sensor.energy_produced_tariff_1/2`), HomeWizard P1 (`sensor.p1_meter_energy_import/export`) and the DSMR integration. |
 | Efficiency | From Gielz's total RTE. |
 | Workday or weekend | Monday to Friday, or the Workday integration if present. |
@@ -231,21 +272,24 @@ Savings are counted from the moment the package runs; earlier periods are not ca
 
 | Setting (Gielz) | Use in the forecasting |
 |---|---|
-| **Max. charge power** | Power used to charge from the grid in a charge slot; determines how many kWh a slot yields. |
+| **Max. charge power** | Power used to charge from the grid in a charge slot; determines how many kWh a slot yields. Also used by *Negative Price* to see whether the Zendure charges at full power. |
 | **Max. discharge power** | Used in the Plan Timeline. |
+| **Charge buffer** | With a production limit, *Negative Price* aims just below this buffer, so the Zendure keeps charging at full power. |
+| **PV Export Disabled** | Turned on and off automatically by *Negative Price*. |
 | **Minimal spread** | Minimum price difference for scenario B and for a charge slot (after loss). |
 | **15-minute prices** | Calculate per quarter or per hour. |
-| **Nord Pool sensor** | Today's and tomorrow's prices (also used for the savings). |
+| **Nord Pool sensor** | Today's and tomorrow's prices (also used for the savings and the feed-in price). |
 | **Min./max. state of charge** | Determine the usable battery capacity. |
 
 ### Configuration (Dashboard)
 
 - **Show Forecasting On Dashboard**: shows or hides the forecasting sections and the configuration blocks for Forecasting and Savings.
-- Gielz's general **help texts** also apply to the forecasting and savings sections.
+- Gielz's **PV** toggle also shows the *Configuration (Negative Price)* block.
+- Gielz's general **help texts** also apply to the forecasting, savings and negative price sections.
 
 ### Fixed values
 
-At the top of the planner in `zendure_forecasting_global.yaml` there are fixed values with the prefix `c_`, with an explanation. For example the threshold to start charging (0.3 kWh), the minimum size of a gap for the path check (15 minutes, 0.2 kWh) and the starting values. Normally you do not need to change them.
+At the top of the planner in `zendure_forecasting_global.yaml` there are fixed values with the prefix `c_`, with an explanation. For example the threshold to start charging (0.3 kWh), the minimum size of a gap for the path check (15 minutes, 0.2 kWh), how quickly the spread per quarter hour counts fully and the starting values. Normally you do not need to change them.
 
 ### Recorder
 

@@ -13,7 +13,7 @@ Reken op ongeveer een half uur. Alle voorbeelden gaan uit van een Zendure 2400 A
 | Nodig | Waarom | Heb je het? |
 |---|---|---|
 | Het Gielz-pakket, werkend (zit ingebrepend in de download) | De forecasting bouwt erop voort. De modus *Nul op de meter* moet al werken. | Tab **Configuratie**, kaart *Gekoppelde Zendure*: je ziet een foto van je Zendure en een recente **Automatisering Hartslag**. |
-| Een P1-meter in Home Assistant | Voor import, export en je verbruik. | HomeWizard P1, SlimmeLezer/ESPHome of de DSMR-integratie. |
+| Een P1-meter in Home Assistant | Voor import, export en je verbruik. | HomeWizard P1, SlimmeLezer/ESPHome, DSMR-integratie of andere werkende P1 meter in HA. |
 | Een dynamisch contract en de Nord Pool-integratie (HACS) | Voor de prijzen van vandaag en morgen. | Je hebt een sensor zoals `sensor.nordpool_kwh_nl_eur_3_10_021`. |
 | Een zonvoorspelling | Om te weten hoeveel zon er nog komt. | **Solcast PV Forecast** (aanbevolen) of **Forecast.Solar**. |
 | Een totaalteller van je zonnepanelen | Om je zelfverbruik en dagverbruik te leren. | Een sensor in kWh die alleen maar oploopt (zie [stap 4](#stap-4-zonnepanelen-teller-invullen)). |

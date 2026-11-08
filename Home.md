@@ -20,7 +20,6 @@ Wiki for the **Forecasting** extension of [Gielz1986/Zendure-HA-zenSDK](https://
 - **Dashboard**: plan in gewone taal, Plan Tijdlijn (36 uur), verzamelde gegevens en verbruiksprofiel.
 
 *Optionele pakketten*
-- **Besparing**: wat zon, dynamisch tarief en accu opleveren, plus de terugverdientijd van de accu.
 - **[EV](NL-EV)**: de accu ontlaadt niet in de auto; laadsessie 's nachts in de goedkoopste uren of overdag op zon.
 - **[HVAC](NL-HVAC)**: de airco niet uit de accu, per modus: niet ontladen of alleen het airco-vermogen aftrekken.
 - **[Nordpool](NL-Nordpool)**: de all-in prijssensor voor levering en de kale marktprijssensor voor teruglevering, zonder eigen YAML.
@@ -50,7 +49,6 @@ Wiki for the **Forecasting** extension of [Gielz1986/Zendure-HA-zenSDK](https://
 - **Dashboard**: plan in plain language, Plan Timeline (36 hours), collected data and usage profile.
 
 *Optional packages*
-- **Savings**: what solar, the dynamic tariff and the battery earn you, plus the battery payback time.
 - **[EV](EN-EV)**: the battery does not discharge into the car; charging session at night in the cheapest hours or during the day on solar.
 - **[HVAC](EN-HVAC)**: the AC does not run from the battery, per mode: no discharging, or subtract only the AC power.
 - **[Nordpool](EN-Nordpool)**: the all-in price sensor for supply and the bare market price sensor for export, without your own YAML.

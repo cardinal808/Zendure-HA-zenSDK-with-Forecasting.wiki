@@ -1,97 +1,97 @@
-# Elektrische auto (EV)
+# Electric car (EV)
 
-*Geldt voor Forecasting 2026.11.3 · optioneel pakket `zendure_ev.yaml` (Global: `zendure_ev_global.yaml`)*
+*Applies to Forecasting 2026.11.3 · optional package `zendure_ev_global.yaml` (NL: `zendure_ev.yaml`)*
 
-Laad je een elektrische auto thuis, dan ziet de Zendure het laden van de auto als verbruik van het huis. In een NOM-modus probeert hij dat uit de accu te leveren: je 11 kWh gaat dan in een paar uur de auto in, en voor de avondpiek is er niets meer over. Dit pakket voorkomt dat.
+If you charge an electric car at home, the Zendure sees the car's charging as household usage. In a Smart Matching mode it tries to supply that from the battery: your 11 kWh goes into the car within a few hours, and nothing is left for the evening peak. This package prevents that.
 
-## Voor wie
+## Who it is for
 
-Voor een lader **zonder eigen slimme aansturing**:
+For a charger **without its own smart control**:
 
-- een grannylader (stekker in het stopcontact);
-- een wallbox achter een slimme schakelaar.
+- a granny charger (plugged into a socket);
+- a wallbox behind a smart switch.
 
-Je hebt een **vermogensmeting** van de lader nodig, bijvoorbeeld een Shelly 1PM of Pro 1PM in de groep van de lader. Wil je ook een **laadsessie** plannen, dan moet de lader aan en uit kunnen, bijvoorbeeld met de schakelaar van diezelfde Shelly.
+You need a **power measurement** of the charger, for example a Shelly 1PM or Pro 1PM in the charger's circuit. If you also want to plan a **charging session**, the charger must be switchable, for example with the switch of that same Shelly.
 
-Heb je een slimme wallbox met eigen planning (bijvoorbeeld via de app van de fabrikant), dan kun je alleen de vermogensmeting gebruiken. Dan ontlaadt de accu niet in de auto; de planning laat je aan de wallbox.
+If you have a smart wallbox with its own scheduling (for example via the manufacturer's app), you can use just the power measurement. The battery then does not discharge into the car; you leave the scheduling to the wallbox.
 
-## Wat het pakket doet
+## What the package does
 
-### 1. De accu ontlaadt niet in de auto
+### 1. The battery does not discharge into the car
 
-Dit werkt **altijd** zodra de vermogenssensor is ingevuld, ook zonder laadsessie.
+This works **always** once the power sensor is filled in, also without a charging session.
 
-`sensor.ev_ontlaad_correctie` is het laadvermogen van de auto zodra dat boven de drempel komt (standaard 300 W). De NOM-ontlaadblokken in de automation trekken dat af van de P1-meter. De accu ziet dan alleen het verbruik van het huis; de auto laadt uit het net of uit de zon.
+`sensor.ev_discharge_correction` is the car's charging power as soon as it exceeds the threshold (300 W by default). The Smart Matching discharge blocks in the automation subtract it from the grid meter. The battery then only sees the household usage; the car charges from the grid or from the sun.
 
-**Voorbeeld.** Het huis gebruikt 600 W en de auto laadt met 2.300 W. De P1-meter ziet 2.900 W. Zonder dit pakket ontlaadt de accu 2.400 W (zijn maximum). Met dit pakket rekent de automation met 2.900 − 2.300 = 600 W: de accu levert 600 W voor het huis en de auto komt uit het net.
+**Example.** The house uses 600 W and the car charges at 2,300 W. The grid meter sees 2,900 W. Without this package the battery discharges 2,400 W (its maximum). With this package the automation works with 2,900 − 2,300 = 600 W: the battery supplies 600 W for the house and the car comes from the grid.
 
-### 2. Het laden van de auto telt niet mee als verbruik
+### 2. Charging the car does not count as usage
 
-Het pakket telt het laden van de auto apart (`sensor.ev_geladen_totaal`, `sensor.ev_geladen_uit_zon_totaal` en de 7-daagse cijfers). De planner haalt dat uit:
+The package counts the car's charging separately (`sensor.ev_charged_total`, `sensor.ev_charged_from_solar_total` and the 7-day figures). The planner removes it from:
 
-- het verbruiksprofiel per uur en per kwartier;
-- het gemiddelde dagverbruik;
-- het zelfverbruik van de zon.
+- the usage profile per hour and per quarter;
+- the average daily usage;
+- the solar self-consumption.
 
-Een avond waarop de auto 20 kWh laadt, maakt het verwachte verbruik van het huis dus niet ineens veel hoger. Zonder dit pakket zou de planner de volgende weken op die avonden te veel laden.
+An evening on which the car charges 20 kWh therefore does not suddenly make the expected household usage much higher. Without this package the planner would charge too much on those evenings for the following weeks.
 
-### 3. Laadsessie (optioneel)
+### 3. Charging session (optional)
 
-Met een ingevulde **schakelaar** kun je de auto gepland laden. Kies het **laadmoment** en vul de **benodigde energie** in.
+With a **switch** filled in you can charge the car on a schedule. Choose the **charge moment** and fill in the **required energy**.
 
-| Laadmoment | Wat er gebeurt |
+| Charge moment | What happens |
 |---|---|
-| **Uit** | Geen laadsessie. De lader blijft aan; punt 1 en 2 werken gewoon. |
-| **Nacht (goedkoopste uren)** | De lader gaat alleen aan in de goedkoopste prijsslots tot **Klaar om**. Zijn de prijzen van morgen nog niet bekend, dan rekent hij met het patroon van vandaag en plant hij opnieuw zodra ze er zijn (rond 14:00). Zonder prijzen laadt hij direct. |
-| **Overdag (zon)** | De lader staat aan zolang de zon op is, tot de benodigde energie geladen is of de zon ondergaat. Kies je dit na zonsondergang, dan geldt de volgende dag. |
+| **Off** | No charging session. The charger stays on; points 1 and 2 work as usual. |
+| **Night (cheapest hours)** | The charger is only switched on in the cheapest price slots until **Ready by**. If tomorrow's prices are not known yet, it uses today's pattern and replans as soon as they are (around 14:00). Without prices it charges right away. |
+| **Daytime (solar)** | The charger is on while the sun is up, until the required energy is charged or the sun sets. If you choose this after sunset, it applies to the next day. |
 
-Bij **Overdag** trekt de planner de kWh die de auto nog nodig heeft af van het verwachte zon-overschot voor de accu. Komt de accu daardoor tekort, dan laadt de planner dat tekort op het goedkoopste moment uit het net. *Plan vandaag* op de tab Zendure toont een regel over de kWh die de auto overdag nog van de zon vraagt.
+With **Daytime** the planner subtracts the kWh the car still needs from the expected solar surplus for the battery. If the battery then falls short, the planner charges that shortfall from the grid at the cheapest moment. *Plan today* on the Zendure tab shows a line about the kWh the car still asks from the sun during the day.
 
-**Klaar:** is de benodigde energie geladen of is de tijd voorbij, dan gaat het laadmoment terug naar **Uit** en gaat de lader weer aan.
+**Done:** once the required energy is charged or the time has passed, the charge moment goes back to **Off** and the charger is switched on again.
 
-**Voorbeeld.** Je komt om 18:00 thuis en wilt morgen om 07:30 30 kWh in de auto. Kies *Nacht (goedkoopste uren)*, vul 30 kWh in en zet *Klaar om* op 07:30. Bij 2,3 kW is dat ongeveer 13 uur laden. Het pakket kiest de 53 goedkoopste kwartieren tussen nu en 07:30 en zet de lader alleen dan aan.
+**Example.** You get home at 18:00 and want 30 kWh in the car by 07:30 tomorrow. Choose *Night (cheapest hours)*, fill in 30 kWh and set *Ready by* to 07:30. At 2.3 kW that is about 13 hours of charging. The package picks the 53 cheapest quarter hours between now and 07:30 and only switches the charger on then.
 
-> **Let op:** niet elke auto hervat het laden vanzelf als de stroom terugkomt. Test dat eerst: zet de schakelaar met de hand uit en na een minuut weer aan, en kijk of de auto verder laadt.
+> **Note:** not every car resumes charging by itself when the power comes back. Test this first: switch the switch off by hand and back on after a minute, and check whether the car continues charging.
 
-## Instellen
+## Setting up
 
-Tab **Configuratie**, blok **Forecasting Configuratie (EV)**. Het blok verschijnt vanzelf zodra het pakket geladen is.
+**Settings** tab, block **Forecasting Configuration (EV)**. The block appears by itself once the package is loaded.
 
-| Instelling | Wat het doet | Voorbeeld |
+| Setting | What it does | Example |
 |---|---|---|
-| **Laadmoment** | Uit, Nacht (goedkoopste uren) of Overdag (zon). Zie hierboven. | Nacht |
-| **Benodigde energie (kWh aan het stopcontact)** | Hoeveel er geladen moet worden. Gemeten aan het stopcontact, dus inclusief het laadverlies van de auto. | 30 kWh |
-| **Klaar om (00:00 = 07:00)** | Alleen bij *Nacht*: wanneer de auto klaar moet zijn. | 07:30 |
-| **Vermogenssensor lader (W of kW)** | De vermogensmeting van de lader. Verplicht. | `sensor.shelly_lader_power` |
-| **Schakelaar lader (optioneel)** | De schakelaar die de lader aan- en uitzet. Nodig voor een laadsessie. | `switch.shelly_lader` |
-| **Laadvermogen kW (0 = 2,3 kW)** | Waarmee de laadsessie rekent om te bepalen hoeveel kwartieren nodig zijn. | 0 (grannylader 10 A), of 3,7 / 11 bij een wallbox |
-| **Drempel W (0 = 300 W)** | Onder dit vermogen telt de lader niet als *laden*. Voorkomt dat het stand-byverbruik van de lader wordt afgetrokken. | 0 |
+| **Charge moment** | Off, Night (cheapest hours) or Daytime (solar). See above. | Night |
+| **Required energy (kWh at the socket)** | How much needs to be charged. Measured at the socket, so including the car's charging loss. | 30 kWh |
+| **Ready by (00:00 = 07:00)** | Only with *Night*: when the car has to be ready. | 07:30 |
+| **Charger power sensor (W or kW)** | The charger's power measurement. Required. | `sensor.shelly_charger_power` |
+| **Charger switch (optional)** | The switch that turns the charger on and off. Needed for a charging session. | `switch.shelly_charger` |
+| **Charging power kW (0 = 2.3 kW)** | What the charging session uses to work out how many quarter hours are needed. | 0 (granny charger 10 A), or 3.7 / 11 for a wallbox |
+| **Threshold W (0 = 300 W)** | Below this power the charger does not count as *charging*. Prevents the charger's standby usage from being subtracted. | 0 |
 
-Zonder schakelaar berekent het pakket wel het laadplan, maar zet het de lader niet aan of uit. Het dashboard toont dan een waarschuwing.
+Without a switch the package still calculates the charge plan, but does not switch the charger. The dashboard then shows a warning.
 
-## Op het dashboard
+## On the dashboard
 
-In het blok **Forecasting Configuratie (EV)**:
+In the block **Forecasting Configuration (EV)**:
 
-- badge **Laadplan**: *Uit*, *Laden*, *Wachten* of *Klaar*;
-- badge **Auto**: het laadvermogen van nu;
-- tijdens een laadsessie: hoeveel er geladen is, tot wanneer, en per laadblok de tijd, ongeveer hoeveel kWh en de gemiddelde prijs;
-- als de auto nu laadt: hoeveel vermogen er van de P1-meter wordt afgetrokken.
+- badge **Plan**: *Off*, *Charging*, *Waiting* or *Done*;
+- badge **Car**: the current charging power;
+- during a charging session: how much has been charged, until when, and per charge block the time, about how many kWh and the average price;
+- when the car is charging: how much power is subtracted from the grid meter.
 
-## Entiteiten
+## Entities
 
-| Entiteit | Wat |
+| Entity | What |
 |---|---|
-| `sensor.ev_laadvermogen` | Het laadvermogen van de auto (W), uit de vermogenssensor. |
-| `sensor.ev_ontlaad_correctie` | Wat de automation van de P1-meter aftrekt: het laadvermogen boven de drempel, anders 0. |
-| `sensor.ev_laadplan` | Uit / Laden / Wachten / Klaar, met attributen `laden_nu`, `laadblokken`, `geladen_kwh`, `eind`, `overdag_kwh` en `prijzen_morgen_bekend`. |
-| `sensor.ev_geladen_totaal`, `sensor.ev_geladen_uit_zon_totaal` | Totaalteller van het laden, en het deel uit zon. |
-| `sensor.ev_geladen_7_dagen`, `sensor.ev_geladen_uit_zon_7_dagen` | Hetzelfde over 7 dagen; gebruikt door de planner. |
+| `sensor.ev_charging_power` | The car's charging power (W), from the power sensor. |
+| `sensor.ev_discharge_correction` | What the automation subtracts from the grid meter: the charging power above the threshold, otherwise 0. |
+| `sensor.ev_charge_plan` | Off / Charging / Waiting / Done, with attributes `charging_now`, `charge_blocks`, `charged_kwh`, `end`, `daytime_kwh` and `tomorrow_prices_known`. |
+| `sensor.ev_charged_total`, `sensor.ev_charged_from_solar_total` | Total counter of the charging, and the part from solar. |
+| `sensor.ev_charged_7_days`, `sensor.ev_charged_from_solar_7_days` | The same over 7 days; used by the planner. |
 
-De knop **Verbruiksgegevens resetten** (Forecasting Configuratie (Basis)) wist ook de historie van de EV-tellers.
+The **Reset usage data** button (Forecasting Configuration (Basic)) also clears the history of the EV counters.
 
-## Engels (Global)
+## Dutch (NL)
 
-Dezelfde functie heet in de Global-versie `zendure_ev_global.yaml`, met onder andere `input_select.ev_charge_moment` (*Off*, *Night (cheapest hours)*, *Daytime (solar)*), `input_text.ev_power_sensor`, `input_text.ev_charger_switch` en `sensor.ev_discharge_correction`. Zie [EV (English)](EN-EV).
+In the Dutch version the same feature is `zendure_ev.yaml`, with among others `input_select.ev_laadmoment`, `input_text.ev_vermogen_sensor` and `sensor.ev_ontlaad_correctie`. See [EV (Nederlands)](NL-EV).
 
-Zie ook: [Optionele pakketten](NL-Optionele-pakketten) · [HVAC](NL-HVAC) · [Hoe de forecasting werkt](NL-Forecasting-werking)
+See also: [Optional packages](EN-Optional-packages) · [HVAC](EN-HVAC) · [How the forecasting works](EN-How-forecasting-works)

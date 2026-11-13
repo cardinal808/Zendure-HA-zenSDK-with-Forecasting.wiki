@@ -1,6 +1,6 @@
 # Configuration
 
-*Applies to Forecasting 2026.11.3 · based on Gielz v20261007*
+*Applies to Forecasting 2026.11.5 · based on Gielz v20261113*
 
 New? Follow the **[step-by-step guide](#step-by-step)** below first. After that, the [Reference](#reference-all-settings) explains what each setting does.
 
@@ -118,24 +118,30 @@ The names may be slightly different for you (for example with `_2` at the end). 
 
 **Why Solcast?** Solcast gives a forecast per half hour. With it the planner knows when the sun will cover your usage, and how much you still need from the battery until then. With Forecast.Solar most things work too, but then the planner assumes the sun covers usage 3 hours after sunrise, the *Solar* row in the Plan Timeline stays empty and *Pre-discharge* does not work.
 
-### Step 6: Choose charge margin, reliability and dip
+### Step 6: Choose charge margin, reliability and holding
 
-These three determine how cautious the planner is. Start with the starting values and adjust after a week.
+These settings determine how cautious the planner is. Start with the starting values and adjust after a week.
 
 | Setting | Starting value | What it means in the example |
 |---|---|---|
 | **Battery charge margin %** | 10% | 10% of 5.76 kWh = **0.58 kWh** extra buffer on top of what the planner expects to need. |
 | **Solar forecast reliability %** | 0 (= 100%) | The forecast is used as is. |
 | **Hold discharge in cheap dip (save the battery)** | off | The battery discharges as with normal Smart Matching. |
+| **Smart hold** | on | If the battery won't make it, it keeps its charge for the most expensive quarter hours. |
+| **Calibration after days** | 0 (= 14) | After 14 days without 100% the planner charges the battery full once. |
 
 **Charge margin example.** The planner expects you to need 3.2 kWh from the battery until tomorrow morning. With a 10% margin it aims for 3.2 + 0.58 = 3.78 kWh. If your evening is heavier than expected (tumble dryer, induction), that 0.58 kWh covers it.
 
 - Do you often still buy expensive power in the evening with an empty battery? Raise the margin to 15–20%.
 - Is the battery often still largely full in the morning? Lower it to 5%. Every kWh you charge unnecessarily costs you charge and discharge loss.
 
-**Reliability example.** Solcast forecasts 12 kWh tomorrow. At 80% the planner uses 12 × 0.8 = **9.6 kWh**, and charges a little more from the grid. After a week compare the forecast with what your panels actually produced (Energy dashboard). If Solcast was consistently about 20% too high, set it to 80%. If it is accurate, leave it at 0.
+**Reliability example.** Solcast forecasts 12 kWh tomorrow. At 80% the planner uses 12 × 0.8 = **9.6 kWh**, and charges a little more from the grid. After a week compare the forecast with what your panels actually produced (Energy dashboard). If Solcast was consistently about 20% too high, set it to 80%. If it is accurate, leave it at 0. If it differs per season, turn on **Show reliability per month** and enter a value per month; after a month ends the set fills in the measured value itself for next year (see [How the forecasting works](EN-How-forecasting-works#solar-forecast-reliability-per-month)).
 
-**Hold discharge in cheap dip.** Turn this on if your prices have clear dips and peaks (for example cheap in the afternoon, expensive in the evening). The battery then holds its charge during the cheap dip, but **only when grid charging is still needed**. If the battery makes it with the sun, for example in summer with a full battery, it discharges as usual: buying grid power while the battery fills up again anyway is a waste, even in a dip. If the battery will not last until the end of the evening and there is no charge moment left, it keeps its charge for the most expensive quarter hours (*smart hold*). Leave it off the first week, so you first see how the normal plan behaves. See [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional).
+**Hold discharge in cheap dip.** Turn this on if your prices have clear dips and peaks (for example cheap in the afternoon, expensive in the evening). The battery then holds its charge during the cheap dip, but **only when grid charging is still needed**. If the battery makes it with the sun, for example in summer with a full battery, it discharges as usual: buying grid power while the battery fills up again anyway is a waste, even in a dip. Leave it off the first week, so you first see how the normal plan behaves. See [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional).
+
+**Smart hold** is separate from the dip switch and on by default. If the battery won't make it to the end of the evening and there is no charge moment left, it keeps its charge for the most expensive quarter hours. If a charge slot follows later, it does not deliver now when topping up there (after losses) is more expensive than buying now. It costs no extra loss; only turn it off if you want the behaviour from before 2026.11.5. See [Smart hold](EN-How-forecasting-works#smart-hold).
+
+**Calibration after days.** The Zendure calibrates at 100%. After this many days without 100% the planner charges the battery full once in the cheapest quarter hours (from halfway it first waits for the sun). Leave at 0 (= 14 days); turn it off with **Calibration charging off**. See [Calibration charging](EN-How-forecasting-works#calibration-charging).
 
 ### Step 7: Fill in savings (optional)
 
@@ -163,7 +169,7 @@ The module calculates the **feed-in price** per quarter hour: market price + bon
 | Setting | Example | Explanation |
 |---|---|---|
 | **Market price sensor (bare market price incl. VAT)** | `sensor.nordpool_kwh_nl_eur_5_10_021` | A Nord Pool sensor *without* energy tax and markup: you only pay those on supply. With the [Nordpool package](EN-Nordpool) it is filled in automatically. Empty = Gielz's Nord Pool sensor; that is only right if it shows the bare market price. |
-| **Feed-in markup (incl. VAT)** | € −0.02 | Negative if your supplier deducts something per exported kWh. |
+| **Feed-in markup (incl. VAT)** | € −0.02 | Negative if your supplier deducts something per exported kWh. Range −0.50 to 0.50; outside −0.10 to 0.10 the block shows a warning (a markup of −1.00 always blocks export). |
 | **Feed-in bonus % (of market price)** | 0% | Only if your supplier pays a percentage on top of the market price. |
 
 #### Zendure Pro (PV inputs)
@@ -180,7 +186,8 @@ Does your Zendure have no solar panels, or do you only want to limit external in
 | Setting | What it does |
 |---|---|
 | **Pre-discharge** | When a window with a negative feed-in price *and* solar surplus is coming, the planner makes sure the battery is empty enough at the start to absorb that surplus. Only in the mode *Dynamic Smart Matching + Forecasting*, and only with a detailed solar forecast (Solcast). Off by default. |
-| **Solar credit (%, 0 = 75%)** | For what percentage of the expected surplus it makes room. Higher = discharge deeper and more room for the sun. Lower = more cautious with an optimistic forecast. |
+
+The solar surplus counts in full if a reliability is filled in (per month or general), otherwise for 75%. The *Solar credit* field no longer exists since 2026.11.5.
 
 See [How the forecasting works](EN-How-forecasting-works#pre-discharge-ahead-of-negative-prices-optional).
 
@@ -239,7 +246,7 @@ On the **Zendure** tab choose the mode **Dynamic Smart Matching + Forecasting**.
 | *Collected data* → **Grid** | *P1 meter (kWh counters)* | *Calculated from power*: your grid counters were not detected. Fill in your own grid counters (step 4). |
 | *Collected data* → **Solar production** | Goes up after a few sunny hours. | Stays 0: the solar panel counter is wrong (step 4). |
 
-You don't need to press **Recalculate** after changing a setting: the planner recalculates on every change and otherwise every minute.
+You don't need to press **Recalculate** after changing a setting: the planner recalculates on every change and otherwise every quarter hour.
 
 ### What to expect the first week
 
@@ -264,7 +271,8 @@ Has the learned data gone off, for example because of a wrong solar panel counte
 | Block *Forecasting Configuration (Negative Price)* is missing | Hidden, or the package is not placed. | Turn on **Show PV On Dashboard** (step 2) and check step 1. |
 | New fields or blocks are missing after an update | The old dashboard is still in Home Assistant. A restart does not update the dashboard. | Paste the new dashboard via the Raw configuration editor (step 1). |
 | Home Assistant does not start the configuration after an update | An old `zendure_savings_global.yaml` next to the new `zendure_negative_price_global.yaml`. | Replace both files together (see [Optional packages](EN-Optional-packages#upgrading-from-a-version-before-2026113)). |
-| Orange notice about the solar forecast | Display name or typo entered. | Copy the entity ID, starting with `sensor.` (step 5). |
+| Orange notice about the solar forecast | Display name or typo entered. | Copy the entity ID, starting with `sensor.` (step 5). Capitals and spaces (e.g. `Sensor .solcast_…` from autocorrect) are removed by the set itself since 2026.11.5. |
+| Notice *solar counter* or *grid counter does not exist* (Zendure tab) | The entered field does not point to an existing sensor. | Enter the correct entity ID (step 4). |
 | Plan charges much more than expected | Solar sensor not found: that solar then counts as 0 kWh. | Check the notice and step 5. |
 | Solar production and self-consumption stay 0 | Daily counter or power sensor entered. | Use a total counter in kWh (step 4). |
 | Average usage or solar production over 7 days much too high | A jump in a counter before 2026.11.3. | Press **Reset usage data** once. |
@@ -272,6 +280,7 @@ Has the learned data gone off, for example because of a wrong solar panel counte
 | *No export* only kicks in at a clearly negative price | The market price sensor is all-in. | Fill in a bare market price under **Market price sensor** (step 8). |
 | *"The plan below is a simulation"* | The mode is still set to something else. | Choose **Dynamic Smart Matching + Forecasting** (step 11). |
 | Plan Timeline stays on *Loading…* | apexcharts-card or card-mod missing, or the planner still has to calculate. | Install both via HACS and press **Recalculate**. |
+| *Measured charge power* much lower than your real charging power | Old readings from before 2026.11.5 (balancing tail, solar from another inverter). | See the [FAQ](EN-FAQ#data). |
 
 More questions: [FAQ](EN-FAQ).
 
@@ -291,9 +300,13 @@ On the **Zendure** tab choose the mode **Dynamic Smart Matching + Forecasting**.
 | **Grid import counter (kWh, empty = automatic)** | Your own kWh counter(s) for import. Several separated by commas are added up. | Only fill in if *Collected data → Grid* shows "Calculated from power". |
 | **Grid export counter (kWh, empty = automatic)** | The same for export. | The same. |
 | **Battery charge margin %** | Extra buffer on top of the expected battery usage, as a percentage of battery capacity (0–50%). Absorbs forecast errors. | 10% is a good middle. Higher: less chance of expensive purchases, but more often charging unnecessarily (with loss). Lower: sharper, more risk. |
-| **Solar forecast reliability % (0 = 100%)** | The solar forecast is multiplied by this percentage. | 80% if your forecast is often too optimistic. Leave at 0 if it is accurate. |
-| **Hold discharge in cheap dip (save the battery)** | Holds the battery during a cheap dip when grid charging is still needed, and keeps the charge for the most expensive quarter hours if the battery won't make it (see [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional)). The path check takes it into account. | On if your prices have a clear dip and clear peaks. |
-| Button **Reset usage data** | Clears the learned usage profile (per hour and per quarter) and the 7-day history (solar production, grid, battery, average usage, self-consumption; also EV and HVAC). With a confirmation dialog. | Only when the data is off. The savings and the measured charging power are kept. |
+| **Solar forecast reliability % (0 = 100%)** | The solar forecast is multiplied by this percentage. Applies to months without a value of their own; if this month has a value, the dashboard shows *Solar forecast reliability now (month value)* here. | 80% if your forecast is often too optimistic. Leave at 0 if it is accurate. |
+| **Show reliability per month** | Shows 12 month fields (*January % (0 = general value)* …), this month's measurement and **Do not fill in the monthly value automatically**. | On if the forecast is off by a different amount per season. The measured value is filled in after the month ends, unless *not automatically* is on. |
+| **Smart hold (keep the charge for the most expensive quarter hours)** | If the battery won't make it, it keeps its charge for the most expensive quarter hours; also does not deliver between two charge slots when topping up is more expensive than buying now (see [Smart hold](EN-How-forecasting-works#smart-hold)). | On (default). |
+| **Calibration after days (0 = 14)** | After this many days without 100% the planner charges the battery full once (see [Calibration charging](EN-How-forecasting-works#calibration-charging)). | 0 (= 14). Every 1–2 weeks, at most every 30 days. |
+| **Calibration charging off** | Turns calibration charging off. | Off (default). |
+| **Hold discharge in cheap dip (save the battery)** | Holds the battery during a cheap dip when grid charging is still needed (see [How the forecasting works](EN-How-forecasting-works#cheap-dip-hold-discharge-optional)). The path check takes it into account. | On if your prices have a clear dip and clear peaks. |
+| Button **Reset usage data** | Clears the learned usage profile (per hour and per quarter) and the 7-day history (solar production, grid, battery, average usage, self-consumption; also EV and HVAC). With a confirmation dialog. | Only when the data is off. Also clears the measured charging power readings; the savings are kept. |
 
 **Why Solcast?** Solcast gives a forecast per half hour (`detailedForecast`). With it the planner knows when the sun will cover your usage, which the path check and *Pre-discharge* use. Without detail it assumes sunrise + 3 hours. The "Solar" row in the Plan Timeline also needs the detailed forecast.
 
@@ -306,7 +319,6 @@ Below *Gielz Configuration (PV)*; visible with **Show PV On Dashboard**. Part of
 | **No export at negative price** | Main switch. On: the module steps in at a negative feed-in price. |
 | **Disable PV export at negative prices** | Only with a Zendure with solar inputs. On: Gielz's *PV Export Disabled* turns on at a negative price, and off again afterwards. Turns on by itself when you turn on the main switch. |
 | **Pre-discharge** | The battery makes room for the solar surplus ahead of a negative window. |
-| **Solar credit (%, 0 = 75%)** | For what share of the expected surplus room is made. |
 | **Market price sensor (bare market price incl. VAT)** | The market price for export. Empty = Gielz's Nord Pool sensor. Also used by the savings. |
 | **Feed-in markup (incl. VAT)** | Fixed amount per kWh on export; negative if the supplier deducts something. |
 | **Feed-in bonus % (of market price)** | Percentage of the market price added, only when that price is positive. |
@@ -378,7 +390,7 @@ The savings count from the moment the package runs; earlier periods are not calc
 
 ### Fixed values
 
-At the top of the planner in `zendure_forecasting_global.yaml` there are fixed values with the prefix `c_`, with explanations. For example the threshold to start charging (0.3 kWh), the minimum size of a gap for the path check (15 minutes, 0.2 kWh), how fast the quarter-hour spread counts fully, the default solar credit and the starting values. Normally you don't need to change them.
+At the top of the planner in `zendure_forecasting_global.yaml` there are fixed values with the prefix `c_`, with explanations. For example the threshold to start charging (0.3 kWh), the minimum size of a gap for the path check (15 minutes, 0.2 kWh), how fast the quarter-hour spread counts fully, the solar credit without a filled-in reliability (75%) and the starting values. Normally you don't need to change them.
 
 ### Recorder
 

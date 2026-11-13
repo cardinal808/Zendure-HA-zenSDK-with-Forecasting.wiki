@@ -1,12 +1,13 @@
 # Diagnostics export
 
-*Applies to Forecasting 2026.11.3 · optional package `zendure_export_global.yaml` (NL: `zendure_export.yaml`)*
+*Applies to Forecasting 2026.11.5 · optional package `zendure_export_global.yaml` (NL: `zendure_export.yaml`)*
 
 Is the planner doing something you don't expect, or do you want to ask a question or report an issue? With the diagnostics export you save everything needed to see what happened in one go: one JSON file on your own device.
 
 ## What's in it
 
 - versions of the set, of Gielz and of Home Assistant, and which optional packages are active;
+- `meta.missing_helpers`: expected settings that do not exist (for example a package that was only half updated), and `meta.filled_in_but_missing`: entered entities that do not exist (for example a typo);
 - all settings of the set;
 - the state of all sensors of the set, with their attributes;
 - the planner details (`sensor.zendure_forecast_plan` and the plan timeline: per quarter charging, battery, usage, solar and SOC);
@@ -26,9 +27,9 @@ The package keeps three logs itself, so the export also shows what happened over
 
 | Log | Sensor | Contents |
 |---|---|---|
-| **Decisions** | `sensor.zendure_diagnostics_decisions` | Every line the automation and the packages write to the logbook, with time, mode and SOC. The last 50. Repeats of the same message (only the numbers differ, for example *Discharging (Balancing)* every 5 seconds) are merged into one line with from, until and count. |
+| **Decisions** | `sensor.zendure_diagnostics_decisions` | Every line the automation and the packages write to the logbook, with time, mode and SOC. The last 50. Repeats of the same message (only the numbers differ, for example *Discharging (Balancing)* every 5 seconds) are merged into one line with from, until and count; the text is that of the **last** message in the group. |
 | **Snapshots** | `sensor.zendure_diagnostics_snapshots` | Every quarter hour: mode, SOC, grid meter, Zendure power, solar, price, planned grid charging, HVAC block and EV correction. The last 24 hours. |
-| **Errors** | `sensor.zendure_diagnostics_errors` | Warnings and errors from the Home Assistant log that concern this set. The last 20; the same message is merged. |
+| **Errors** | `sensor.zendure_diagnostics_errors` | Warnings and errors from the Home Assistant log that concern this set. The last 20; the same message is merged. Long messages (for example a template error with the whole template in it) keep their start and end, because the cause is at the end. |
 
 For the errors the package turns on `system_log: fire_event: true`. **Do you already have `system_log:` in `configuration.yaml`?** Then remove the `system_log` block at the bottom of the package and put `fire_event: true` in your own configuration. `system_log:` twice gives a configuration error.
 

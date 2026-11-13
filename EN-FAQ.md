@@ -1,6 +1,6 @@
 # FAQ
 
-*Applies to Forecasting 2026.11.3 · based on Gielz v20261007*
+*Applies to Forecasting 2026.11.5 · based on Gielz v20261113*
 
 ## The plan
 
@@ -26,6 +26,18 @@ Before 2026.11.3 the planner counted the loss twice. Since 2026.11.3 it checks t
 **"Still to charge from the grid" shows many kWh, but few slots are planned.**
 That number is the energy balance until the *bridge until* moment. Only what pays off is planned; the house buys the rest directly, or it is planned after midnight, when the prices of the new day count.
 
+**The battery does not discharge at night, while the price is not low.**
+That is *hold between charge slots* (part of smart hold). If a charge slot follows later and the price now is lower than that slot after losses, the battery does not deliver now: what it delivers now would have to be charged back there with loss. *Price now* on the dashboard explains it. See [Smart hold](EN-How-forecasting-works#hold-between-charge-slots).
+
+**The Planning line says "without topping up empty around 08:21", but charging is planned.**
+Right: that line deliberately calculates *without* topping up. It shows how big the shortfall would be, then what is charged for it and how much room stays free for the sun. The moment the battery runs empty *with* the plan is shown at *Plan*.
+
+**Why does it suddenly charge the battery to 100%?**
+Calibration charging: the battery has not reached 100% for 14 days (or your own threshold). The Zendure only calibrates and balances at 100%. The **Calibration** line below *Plan* shows it. Turn it off with **Calibration charging off**. See [Calibration charging](EN-How-forecasting-works#calibration-charging).
+
+**How often should the battery reach 100%?**
+Zendure gives no fixed interval. Advice: every 1 to 2 weeks, at most every 30 days (Gielz's *Last Calibration* shows a thumbs-up up to 28 days). By default the planner charges after 14 days.
+
 **I have "Hold discharge in cheap dip" on, but in summer the battery still discharges in the dip. Is that right?**
 Yes. The battery only holds when grid charging is still needed. If the battery and the sun make it together, holding would mean buying grid power while the battery fills up with solar again afterwards. That is a waste, even in a dip.
 
@@ -33,12 +45,18 @@ Yes. The battery only holds when grid charging is still needed. If the battery a
 Since 2026.11.3 *battery empty* takes the sun, smart hold and pre-discharge into account, just like the plan itself. If you still see this, check whether you pasted the new dashboard.
 
 **Does pre-discharge also discharge when the sun can already fill the battery?**
-Only for the part that does not fit. Example: the window brings 8 kWh surplus, with a 75% solar credit there must be 6 kWh of room. If the battery is 80% full after the night (2.2 kWh of room with 11 kWh), it discharges to about 45%. If there is already 6 kWh of room, or the sun fills the battery again before the window anyway, it does nothing. See [Pre-discharge](EN-How-forecasting-works#pre-discharge-ahead-of-negative-prices-optional).
+Only for the part that does not fit. Example: the window brings 8 kWh surplus, without a filled-in reliability it counts for 75%, so there must be 6 kWh of room. If the battery is 80% full after the night (2.2 kWh of room with 11 kWh), it discharges to about 45%. If there is already 6 kWh of room, or the sun fills the battery again before the window anyway, it does nothing. See [Pre-discharge](EN-How-forecasting-works#pre-discharge-ahead-of-negative-prices-optional).
 
 ## Data
 
 **The usage line in the timeline is flat.**
-The usage profile is still being learned. Per hour of the day it needs 3 workday or 2 weekend measurements. Until then it uses your average daily usage.
+The usage profile is still being learned. Per hour of the day it needs 3 workday or 2 weekend measurements. Until then it uses your average daily usage. The profile per weekday needs 3 weeks to count fully; until then it is blended with workday or weekend.
+
+**Measured charge power is much lower than my real charging power.**
+Up to 2026.11.5 the balancing tail at the end of a charge and, with solar from another inverter, charging from solar also counted. The planner then plans too many quarter hours. Old readings drop out within 14 days. Faster: Developer tools → Actions, `recorder.purge_entities` with `entity_id: sensor.forecast_grid_charge_power` and `keep_days: 0`, and about 15 seconds later `statistics.reload`. Until the next grid charge the planner uses your configured charge power.
+
+**How do I know which reliability the planner uses now?**
+With a month value filled in, *Forecasting Configuration (Basic)* shows *Solar forecast reliability now (month value)*. The attribute `reliability_source` of `sensor.zendure_forecast_plan` says *Month (nov)*, *General* or *Not filled in (100%)*.
 
 **The grid figures under Collected data differ from the Energy dashboard.**
 Look at the source after "Grid". If it says *P1 meter (kWh counters)* or *Entered counter (kWh)*, the figures equal those of the Energy dashboard, except during the first week after an update: the old values are still leaving the 7-day window. If it says *Calculated from power*, your grid meter was not detected. Then fill in your own kWh counters under *Forecasting Configuration (Basic)* (see [Configuration](EN-Configuration#your-own-grid-counters-only-if-needed)).
@@ -83,7 +101,7 @@ Check **Upgrading** in the [changelog](https://github.com/cardinal808/Zendure-HA
 The dashboard is stored in Home Assistant itself; a restart does not update it. Paste the new dashboard via **Edit dashboard → Raw configuration editor**.
 
 **The Plan Timeline stays on "Loading…".**
-- After reloading the template entities the planner only calculates at the next minute. Press **Recalculate** or wait a moment.
+- After reloading the template entities the planner only calculates at the next quarter hour. Press **Recalculate** or wait a moment.
 - Check whether `sensor.zendure_forecast_chart` has the attribute `timeline` (Developer tools → States).
 - Check whether apexcharts-card and card-mod are installed and up to date.
 

@@ -1,6 +1,6 @@
 # Air conditioning (HVAC)
 
-*Applies to Forecasting 2026.11.3 · optional package `zendure_hvac_global.yaml` (NL: `zendure_hvac.yaml`)*
+*Applies to Forecasting 2026.11.5 · optional package `zendure_hvac_global.yaml` (NL: `zendure_hvac.yaml`)*
 
 An AC unit or heat pump can draw 1–2 kW for hours on end. In a Smart Matching mode the battery supplies that, and in winter the battery is then empty before the evening peak starts. With this package you decide per AC mode whether the AC may run from the battery.
 

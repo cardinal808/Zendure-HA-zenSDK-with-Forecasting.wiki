@@ -1,6 +1,6 @@
 # Optionele pakketten
 
-*Geldt voor Forecasting 2026.11.3 · gebaseerd op Gielz v20261007*
+*Geldt voor Forecasting 2026.11.5 · gebaseerd op Gielz v20261113*
 
 De set bestaat uit een **basis** die je altijd nodig hebt en vijf **optionele pakketten**. Een optioneel pakket voegt één functie toe. Laat je het weg, dan werkt de rest gewoon: de automation, de planner en het dashboard werken met en zonder de optionele pakketten.
 

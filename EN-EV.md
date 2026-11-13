@@ -1,6 +1,6 @@
 # Electric car (EV)
 
-*Applies to Forecasting 2026.11.3 · optional package `zendure_ev_global.yaml` (NL: `zendure_ev.yaml`)*
+*Applies to Forecasting 2026.11.5 · optional package `zendure_ev_global.yaml` (NL: `zendure_ev.yaml`)*
 
 If you charge an electric car at home, the Zendure sees the car's charging as household usage. In a Smart Matching mode it tries to supply that from the battery: your 11 kWh goes into the car within a few hours, and nothing is left for the evening peak. This package prevents that.
 

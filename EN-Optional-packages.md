@@ -1,6 +1,6 @@
 # Optional packages
 
-*Applies to Forecasting 2026.11.3 · based on Gielz v20261007*
+*Applies to Forecasting 2026.11.5 · based on Gielz v20261113*
 
 The set consists of a **core** you always need and five **optional packages**. An optional package adds one feature. Leave it out and the rest keeps working: the automation, the planner and the dashboard work with and without the optional packages.
 

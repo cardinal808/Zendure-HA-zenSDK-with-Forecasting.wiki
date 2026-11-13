@@ -1,6 +1,6 @@
 # Airco (HVAC)
 
-*Geldt voor Forecasting 2026.11.3 · optioneel pakket `zendure_hvac.yaml` (Global: `zendure_hvac_global.yaml`)*
+*Geldt voor Forecasting 2026.11.5 · optioneel pakket `zendure_hvac.yaml` (Global: `zendure_hvac_global.yaml`)*
 
 Een airco of warmtepomp kan uren achter elkaar 1–2 kW vragen. In een NOM-modus levert de accu dat, en 's winters is de accu dan leeg voordat de avondpiek begint. Met dit pakket bepaal je per airco-modus of de airco uit de accu mag draaien.
 

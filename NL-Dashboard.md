@@ -1,6 +1,6 @@
 # Dashboard
 
-*Geldt voor Forecasting 2026.11.3 · gebaseerd op Gielz v20261007*
+*Geldt voor Forecasting 2026.11.5 · gebaseerd op Gielz v20261113*
 
 De forecasting voegt het volgende toe aan het dashboard van Gielz:
 
@@ -16,14 +16,15 @@ De forecasting-secties zijn te tonen of te verbergen met **Forecasting Tonen Op 
 
 - **Status** (`sensor.zendure_forecast_plan`): Laden, Wachten, Niet nodig, Niet gunstig, Geen prijzen of Geen batterijdata. Zie [statussen](NL-Forecasting-werking#statussen).
 - **Netladen**: hoeveel kWh er vandaag nog uit het net geladen moet worden.
-- **Herberekenen**: forceert direct een nieuwe berekening, anders gebeurt dat elke minuut.
+- **Herberekenen**: forceert direct een nieuwe berekening, anders gebeurt dat elk kwartier (en bij wijzigingen in instellingen, prijzen of laadpercentage).
 
-Een blauwe melding betekent dat de modus *Dynamisch NOM + Forecasting* niet actief is: het plan is dan een simulatie. Een oranje melding betekent dat een zon-forecast sensor ontbreekt; die zon telt dan als 0 kWh.
+Een blauwe melding betekent dat de modus *Dynamisch NOM + Forecasting* niet actief is: het plan is dan een simulatie. Een oranje melding betekent dat een zon-forecast sensor ontbreekt; die zon telt dan als 0 kWh. Een melding verschijnt ook als de zonnepanelen-teller of een eigen net-teller niet naar een bestaande sensor wijst.
 
 ## Het plan
 
 - **Scenario**: A (overbruggen) of B (zo vol mogelijk), en of de prijzen van morgen al bekend zijn.
 - **Plan**: het plan in gewone taal: wat er nu gebeurt, het volgende laadblok (wanneer, hoe lang en hoeveel), of waarom laden nu niet loont, en wat er na middernacht of na 14:00 gebeurt. Is er een laadblok al bezig, dan toont de regel van dat blok de resterende tijd (*nog 4 minuten*). Met vooraf ontladen of het [EV-pakket](NL-EV) staat hier ook wat daarvoor gebeurt.
+- **Kalibratie**: hoeveel dagen geleden de accu 100% haalde en wat de planner doet: wachten op zon, laden tot 100% gepland, of een melding als *Max. Laadpercentage* onder 100% staat. Zie [Kalibratieladen](NL-Forecasting-werking#kalibratieladen).
 
 ### Vandaag
 
@@ -31,9 +32,9 @@ Een blauwe melding betekent dat de modus *Dynamisch NOM + Forecasting* niet acti
 - **Plan van vandaag loopt tot**: het begin van de goedkope uren van morgen (of 2 uur na zonsopkomst als er genoeg zon komt). Daarna plant hij opnieuw met de prijzen van morgen.
 - **Verwacht verbruik tot einde overbrugging (na directe zon)**: wat het huis tot dan nodig heeft, na aftrek van de zon die direct verbruikt wordt. De accu en het geplande laden dekken de dure uren; de rest koopt het huis direct uit het net.
 - **Verwachte zon naar batterij**: zon-overschot dat de accu nog kan opnemen; tussen haakjes de zon die nog verwacht wordt en het deel dat direct verbruikt wordt.
-- **Prijs nu**: de prijs van dit moment. Houdt de accu nu vast (goedkoop dal of slim vasthouden), dan staat dat erbij.
+- **Prijs nu**: de prijs van dit moment. Houdt de accu nu vast (goedkoop dal, slim vasthouden of tussen twee laadslots), dan staat dat erbij, met de reden.
 - **Uit het net laden**: hoeveel kWh er gepland is, met welk vermogen en de geschatte kosten, of *niets gepland*. Is de energiebalans groter dan wat er gepland is, dan staat erbij waarom de rest niet wordt opgeslagen: direct uit het net kopen is dan goedkoper.
-- **Pad-check**: alleen als er een gat is: wanneer de accu leeg raakt, tot wanneer hij kijkt (met *voorbij de nacht* als hij tot de ochtend van morgen kijkt), of en vanaf wanneer de zon het verbruik dekt, hoeveel kWh er in het gat ingekocht wordt, hoeveel daarvan in dure kwartieren, en hoeveel laadslots daarvoor gepland zijn.
+- **Planning** (tot 2026.11.5 *Pad-check*): alleen als er een tekort is. Wanneer de accu **zonder bijladen** leeg zou zijn, tot wanneer het tekort loopt, hoeveel kWh het huis dan zou inkopen en hoeveel daarvan duur (met de gemiddelde prijs), wat er daarom geladen wordt (kWh, tijden, aantal kwartieren) en hoeveel ruimte vrij blijft voor de zon. Zie [Accu leeg op het dashboard](NL-Forecasting-werking#accu-leeg-op-het-dashboard).
 - **Laden vandaag HH:MM–HH:MM**: één regel per laadblok (aaneengesloten slots samengevoegd): hoeveel minuten, ongeveer hoeveel kWh en de gemiddelde prijs.
 
 ### Morgen
@@ -42,11 +43,11 @@ Een blauwe melding betekent dat de modus *Dynamisch NOM + Forecasting* niet acti
 - **Goedkoopste uren morgen t.o.v. vandaag**: het prijsverschil. Positief = morgen duurder (scenario B).
 - **Zon morgen**: verwachte zon (na de betrouwbaarheidscorrectie), hoeveel daarvan direct verbruikt wordt en hoeveel naar de accu gaat.
 - **Verwacht verbruik morgen (na directe zon)**: hoeveel daarvan uit de accu komt (in de dure kwartieren) en hoeveel het huis direct uit het net koopt, omdat dat in die uren goedkoper is dan eerst opslaan.
-- **Indicatie netladen morgen**: hoeveel er morgen waarschijnlijk uit het net geladen wordt voor de dure kwartieren, of *niets*. Daaronder per laadblok een regel **Laden morgen**, met minuten, kWh en gemiddelde prijs. Dezelfde blokken zie je als groen laden in de Plan Tijdlijn. Indicatief: het echte plan voor morgen maakt hij na middernacht.
+- **Indicatie netladen morgen**: hoeveel er morgen waarschijnlijk uit het net geladen wordt voor de dure kwartieren, of *niets*. Daaronder per laadblok een regel **Laden morgen**, met minuten, kWh en gemiddelde prijs. Dezelfde blokken zie je als blauw laden in de Plan Tijdlijn. Indicatief: het echte plan voor morgen maakt hij na middernacht.
 
 ## Verzamelde gegevens (afgelopen 7 dagen)
 
-Een eigen kaart onder het plan.
+Een eigen kaart onder het plan. Getallen in het plan en in deze kaart staan met een komma.
 
 | Regel | Betekenis |
 |---|---|
@@ -57,7 +58,7 @@ Een eigen kaart onder het plan.
 | **Gemiddeld gebruik** | Je dagverbruik, met de bron en hoeveel dagen historie. *Deels vorige waarden* betekent dat een 7-dagen-sensor even niet beschikbaar was. Zonder auto en (niet toegestane) airco, met de pakketten EV en HVAC. |
 | **Direct zonverbruik** | Direct verbruikte zon in kWh per dag, en het toegepaste percentage voor vandaag en morgen. |
 | **Rendement** | Laden, ontladen en samen (round trip), met de bron (RTE totaal). |
-| **Verbruik per uur** | Of het profiel al gebruikt wordt, het verwachte verbruik voor de komende 24 uur, hoeveel van de 48 uren (24 werkdag + 24 weekend) al geleerd zijn, en de laatste meting. |
+| **Verbruik per uur** | Of het profiel al gebruikt wordt, het verwachte verbruik voor de komende 24 uur, hoeveel van de 48 uren (24 werkdag + 24 weekend) al geleerd zijn, per weekdag hoeveel uren geleerd zijn, en de laatste meting. |
 | **Verbruik per kwartier** | Hoe ver de verdeling binnen het uur geleerd is, en de laatste kwartiermeting. |
 
 ## Verbruiksprofiel
@@ -66,14 +67,14 @@ In de tweede sectie (onder Import | Export). Staafgrafiek met je gemiddelde verb
 
 ## Plan Tijdlijn
 
-In de eerste kolom onder PV, als één kaart (nodig: apexcharts-card en card-mod). Vier rijen op één tijdas, 36 uur vooruit, met een stippellijn voor nu. Ga met de muis over een rij voor de waarden.
+In de eerste kolom onder PV, als één kaart (nodig: apexcharts-card en card-mod). Vier rijen op één tijdas, 36 uur vooruit, met een stippellijn voor nu. De tijdas toont elke 3 uur een label (03:00, 06:00 …); middernacht staat als dagnaam, met een stippellijn in alle vier de rijen. Ga met de muis over een rij voor de waarden.
 
 | Rij | Wat je ziet |
 |---|---|
-| **Prijs €/kWh** | Kleuren zoals Gielz: **groen = gepland laden**, rood = duur (de duurste periodes van Gielz), grijs = overig, lichtgrijs = prijs nog onbekend (patroon van vandaag). |
+| **Prijs €/kWh** | **Blauw = gepland laden uit het net**, rood = duur (de duurste periodes van Gielz), grijs = overig, lichtgrijs = prijs nog onbekend (patroon van vandaag). |
 | **Zon en verbruik** | Gele kolommen: verwachte zon. Lijn: verwacht verbruik (uit het profiel). |
-| **Accu en laadpercentage** | Blauw = laden uit het net, geel = laden uit zon, oranje = ontladen. Witte lijn = verwacht laadpercentage. |
-| **Net** | Paars = import, grijs = export. |
+| **Accu en laadpercentage** | Blauw = laden uit het net, geel = laden uit zon, oranje = ontladen. Witte lijn = verwacht laadpercentage, op een eigen as waarvan 0% op de nullijn van de kW-kolommen ligt. |
+| **Net** | Blauw = accu laden uit het net, paars = huis uit het net, grijs = teruglevering. |
 
 De tijdlijn is een voorspelling. Het laden van morgen is indicatief, de dal-blokkade zit er niet in, en zon verschijnt alleen met een Solcast-detailvoorspelling.
 

@@ -1,12 +1,13 @@
 # Diagnose-export
 
-*Geldt voor Forecasting 2026.11.3 · optioneel pakket `zendure_export.yaml` (Global: `zendure_export_global.yaml`)*
+*Geldt voor Forecasting 2026.11.5 · optioneel pakket `zendure_export.yaml` (Global: `zendure_export_global.yaml`)*
 
 Doet de planner iets wat je niet verwacht, of wil je een vraag stellen of een issue melden? Met de diagnose-export sla je in één keer alles op wat nodig is om te zien wat er gebeurde: één JSON-bestand op je eigen apparaat.
 
 ## Wat erin staat
 
 - versies van de set, van Gielz en van Home Assistant, en welke optionele pakketten actief zijn;
+- `meta.ontbrekende_helpers`: verwachte instellingen die niet bestaan (bijvoorbeeld een pakket dat maar half is bijgewerkt), en `meta.ingevuld_maar_bestaat_niet`: ingevulde entiteiten die niet bestaan (bijvoorbeeld een typefout);
 - alle instellingen van de set;
 - de stand van alle sensoren van de set, met hun attributen;
 - de details van de planner (`sensor.zendure_forecast_plan` en de tijdlijn van het plan: per kwartier laden, accu, verbruik, zon en SOC);
@@ -26,9 +27,9 @@ Het pakket houdt zelf drie logs bij, zodat de export ook laat zien wat er de afg
 
 | Log | Sensor | Inhoud |
 |---|---|---|
-| **Beslissingen** | `sensor.zendure_diagnose_beslissingen` | Elke regel die de automation en de pakketten in het logboek zetten, met tijd, modus en SOC. De laatste 50. Herhalingen van dezelfde melding (alleen de getallen anders, bijvoorbeeld *Ontladen balanceren* elke 5 seconden) worden samengevoegd tot één regel met van, tot en aantal. |
+| **Beslissingen** | `sensor.zendure_diagnose_beslissingen` | Elke regel die de automation en de pakketten in het logboek zetten, met tijd, modus en SOC. De laatste 50. Herhalingen van dezelfde melding (alleen de getallen anders, bijvoorbeeld *Ontladen balanceren* elke 5 seconden) worden samengevoegd tot één regel met van, tot en aantal; de tekst is die van de **laatste** melding in de groep. |
 | **Momentopnames** | `sensor.zendure_diagnose_momentopnames` | Elk kwartier: modus, SOC, P1, vermogen van de Zendure, zon, prijs, gepland netladen, HVAC-blokkade en EV-correctie. De laatste 24 uur. |
-| **Foutmeldingen** | `sensor.zendure_diagnose_fouten` | Waarschuwingen en fouten uit het Home Assistant-log die over deze set gaan. De laatste 20; dezelfde melding wordt samengevoegd. |
+| **Foutmeldingen** | `sensor.zendure_diagnose_fouten` | Waarschuwingen en fouten uit het Home Assistant-log die over deze set gaan. De laatste 20; dezelfde melding wordt samengevoegd. Lange meldingen (bijvoorbeeld een templatefout met de hele template erin) houden begin en eind, want de oorzaak staat achteraan. |
 
 Voor de foutmeldingen zet het pakket `system_log: fire_event: true` aan. **Heb je zelf al `system_log:` in `configuration.yaml`?** Haal dan het blok `system_log` onderaan het pakket weg en zet `fire_event: true` in je eigen configuratie. Twee keer `system_log:` geeft een configuratiefout.
 

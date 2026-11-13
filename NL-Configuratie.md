@@ -1,6 +1,6 @@
 # Configuratie
 
-*Geldt voor Forecasting 2026.11.3 · gebaseerd op Gielz v20261007*
+*Geldt voor Forecasting 2026.11.5 · gebaseerd op Gielz v20261113*
 
 Nieuw? Volg eerst de **[stap-voor-stap-handleiding](#stap-voor-stap)** hieronder. Daarna staat in de [Naslag](#naslag-alle-instellingen) per instelling wat hij doet.
 
@@ -120,24 +120,30 @@ De namen kunnen bij jou iets anders zijn (bijvoorbeeld met `_2` erachter). Zo vi
 
 **Waarom Solcast?** Solcast geeft een voorspelling per half uur. Daarmee weet de planner hoe laat de zon je verbruik gaat dekken, en hoeveel je tot dat moment nog uit de accu nodig hebt. Met Forecast.Solar werkt het meeste ook, maar dan schat de planner dat de zon het verbruik 3 uur na zonsopkomst dekt, blijft de rij *Zon* in de Plan Tijdlijn leeg en werkt *Vooraf ontladen* niet.
 
-### Stap 6: Laadmarge, betrouwbaarheid en dal kiezen
+### Stap 6: Laadmarge, betrouwbaarheid en vasthouden kiezen
 
-Deze drie bepalen hoe voorzichtig de planner is. Begin met de startwaarden en stel na een week bij.
+Deze instellingen bepalen hoe voorzichtig de planner is. Begin met de startwaarden en stel na een week bij.
 
 | Instelling | Startwaarde | Wat het in het voorbeeld betekent |
 |---|---|---|
 | **Batterij laadmarge %** | 10% | 10% van 5,76 kWh = **0,58 kWh** extra buffer bovenop wat de planner verwacht nodig te hebben. |
 | **Betrouwbaarheid zonvoorspelling %** | 0 (= 100%) | De voorspelling wordt gebruikt zoals hij is. |
 | **Niet ontladen in goedkoop dal (accu sparen)** | uit | De accu ontlaadt zoals bij gewone NOM. |
+| **Slim vasthouden** | aan | Haalt de accu het niet, dan bewaart hij zijn lading voor de duurste kwartieren. |
+| **Kalibratie na dagen** | 0 (= 14) | Na 14 dagen zonder 100% laadt de planner de accu één keer vol. |
 
 **Voorbeeld laadmarge.** De planner verwacht dat je tot morgenvroeg 3,2 kWh uit de accu nodig hebt. Met 10% marge mikt hij op 3,2 + 0,58 = 3,78 kWh. Is je avond onverwacht zwaarder (wasdroger, inductie), dan vangt die 0,58 kWh dat op.
 
 - Koop je 's avonds vaak nog dure stroom in terwijl de accu leeg is? Verhoog de marge naar 15–20%.
 - Is de accu 's ochtends vaak nog voor een groot deel vol? Verlaag naar 5%. Elke kWh die je onnodig laadt, kost je laad- en ontlaadverlies.
 
-**Voorbeeld betrouwbaarheid.** Solcast voorspelt morgen 12 kWh. Op 80% rekent de planner met 12 × 0,8 = **9,6 kWh**, en laadt hij iets meer uit het net. Vergelijk na een week de voorspelling met wat je panelen echt opbrachten (Energie-dashboard). Zat Solcast steeds zo'n 20% te hoog, zet hem dan op 80%. Klopt hij goed, laat hem op 0.
+**Voorbeeld betrouwbaarheid.** Solcast voorspelt morgen 12 kWh. Op 80% rekent de planner met 12 × 0,8 = **9,6 kWh**, en laadt hij iets meer uit het net. Vergelijk na een week de voorspelling met wat je panelen echt opbrachten (Energie-dashboard). Zat Solcast steeds zo'n 20% te hoog, zet hem dan op 80%. Klopt hij goed, laat hem op 0. Verschilt het per seizoen, zet dan **Betrouwbaarheid per maand tonen** aan en vul per maand een waarde in; na afloop van een maand vult de set de gemeten waarde zelf in voor volgend jaar (zie [Hoe de forecasting werkt](NL-Forecasting-werking#betrouwbaarheid-zonvoorspelling-per-maand)).
 
-**Niet ontladen in goedkoop dal.** Zet deze aan als je prijzen duidelijke dalen en pieken hebben (bijvoorbeeld 's middags goedkoop, 's avonds duur). De accu houdt dan zijn lading vast tijdens het goedkope dal, maar **alleen als er nog uit het net bijgeladen moet worden**. Redt de accu het met de zon, bijvoorbeeld in de zomer met een volle accu, dan ontlaadt hij gewoon: netstroom kopen terwijl de accu toch weer volloopt, is ook in een dal zonde. Haalt de accu het einde van de avond niet en is er geen laadmoment meer, dan bewaart hij zijn lading voor de duurste kwartieren (*slim vasthouden*). Laat hem de eerste week uit, zodat je eerst ziet hoe het gewone plan zich gedraagt. Zie [Hoe de forecasting werkt](NL-Forecasting-werking#goedkoop-dal-ontladen-vasthouden-optioneel).
+**Niet ontladen in goedkoop dal.** Zet deze aan als je prijzen duidelijke dalen en pieken hebben (bijvoorbeeld 's middags goedkoop, 's avonds duur). De accu houdt dan zijn lading vast tijdens het goedkope dal, maar **alleen als er nog uit het net bijgeladen moet worden**. Redt de accu het met de zon, bijvoorbeeld in de zomer met een volle accu, dan ontlaadt hij gewoon: netstroom kopen terwijl de accu toch weer volloopt, is ook in een dal zonde. Laat hem de eerste week uit, zodat je eerst ziet hoe het gewone plan zich gedraagt. Zie [Hoe de forecasting werkt](NL-Forecasting-werking#goedkoop-dal-ontladen-vasthouden-optioneel).
+
+**Slim vasthouden** staat los van de dal-schakelaar en standaard aan. Haalt de accu het einde van de avond niet en is er geen laadmoment meer, dan bewaart hij zijn lading voor de duurste kwartieren. Ligt er later een laadslot, dan levert hij nu niet als bijladen daar (na verlies) duurder is dan nu inkopen. Het kost geen extra verlies; zet hem alleen uit als je het gedrag van vóór 2026.11.5 wilt. Zie [Slim vasthouden](NL-Forecasting-werking#slim-vasthouden).
+
+**Kalibratie na dagen.** De Zendure kalibreert bij 100%. Na zoveel dagen zonder 100% laadt de planner de accu één keer vol in de goedkoopste kwartieren (vanaf de helft wacht hij eerst op de zon). Laat op 0 (= 14 dagen); uitzetten met **Kalibratieladen uit**. Zie [Kalibratieladen](NL-Forecasting-werking#kalibratieladen).
 
 ### Stap 7: Besparing invullen (optioneel)
 
@@ -165,7 +171,7 @@ De module berekent per kwartier de **terugleverprijs**: marktprijs + bonus % (al
 | Instelling | Voorbeeld | Toelichting |
 |---|---|---|
 | **Marktprijs sensor (kale marktprijs incl. btw)** | `sensor.nordpool_kwh_nl_eur_5_10_021` | Een Nord Pool-sensor zónder energiebelasting en opslag: die betaal je alleen bij levering. Met het [Nordpool-pakket](NL-Nordpool) wordt hij vanzelf ingevuld. Leeg = de Nord Pool-sensor van Gielz; dat klopt alleen als die de kale marktprijs toont. |
-| **Opslag teruglevering (incl. btw)** | € −0,02 | Negatief als je leverancier per teruggeleverde kWh iets inhoudt. |
+| **Opslag teruglevering (incl. btw)** | € −0,02 | Negatief als je leverancier per teruggeleverde kWh iets inhoudt. Bereik −0,50 tot 0,50; buiten −0,10 tot 0,10 toont het blok een waarschuwing (een opslag van −1,00 blokkeert teruglevering altijd). |
 | **Bonus teruglevering % (over marktprijs)** | 0% | Alleen als je leverancier een percentage bovenop de marktprijs geeft. |
 
 #### Zendure Pro (PV-ingangen)
@@ -182,7 +188,8 @@ Heeft je Zendure geen zonnepanelen, of wil je alleen externe omvormers begrenzen
 | Instelling | Wat het doet |
 |---|---|
 | **Vooraf ontladen** | Komt er een venster met een negatieve terugleverprijs én zon-overschot, dan zorgt de planner dat de accu bij het begin leeg genoeg is om dat overschot op te nemen. Alleen in de modus *Dynamisch NOM + Forecasting*, en alleen met een zon-detailvoorspelling (Solcast). Staat standaard uit. |
-| **Zonkrediet (%, 0 = 75%)** | Voor hoeveel procent van het verwachte overschot hij ruimte maakt. Hoger = dieper ontladen en meer ruimte voor de zon. Lager = voorzichtiger bij een te optimistische voorspelling. |
+
+Het zon-overschot telt volledig als er een betrouwbaarheid is ingevuld (per maand of algemeen), anders voor 75%. Het veld *Zonkrediet* bestaat sinds 2026.11.5 niet meer.
 
 Zie [Hoe de forecasting werkt](NL-Forecasting-werking#vooraf-ontladen-voor-negatieve-prijzen-optioneel).
 
@@ -241,7 +248,7 @@ Kies op tab **Zendure** de modus **Dynamisch NOM + Forecasting**. Kijk daarna op
 | *Verzamelde gegevens* → **Net** | *P1-meter (kWh-tellers)* | *Berekend uit vermogen*: je P1-tellers zijn niet herkend. Vul je eigen net-tellers in (stap 4). |
 | *Verzamelde gegevens* → **Zonproductie** | Loopt op na een paar zonnige uren. | Blijft 0: de zonnepanelen-teller klopt niet (stap 4). |
 
-Je hoeft na het aanpassen van een instelling niet op **Herberekenen** te drukken: de planner rekent bij elke wijziging en verder elke minuut opnieuw.
+Je hoeft na het aanpassen van een instelling niet op **Herberekenen** te drukken: de planner rekent bij elke wijziging en verder elk kwartier opnieuw.
 
 ### Wat je de eerste week kunt verwachten
 
@@ -266,7 +273,8 @@ Zijn de geleerde gegevens scheef geraakt, bijvoorbeeld door een verkeerde zonnep
 | Blok *Forecasting Configuratie (Negatieve Prijs)* ontbreekt | Verborgen, of het pakket is niet geplaatst. | Zet **PV Tonen Op Dashboard** aan (stap 2) en controleer stap 1. |
 | Nieuwe velden of blokken ontbreken na een update | Het oude dashboard staat nog in Home Assistant. Een herstart werkt het dashboard niet bij. | Plak het nieuwe dashboard via de Raw configuratie-editor (stap 1). |
 | Home Assistant start de configuratie niet na een update | Een oude `zendure_besparing.yaml` naast de nieuwe `zendure_negatieve_prijs.yaml`. | Vervang beide bestanden samen (zie [Optionele pakketten](NL-Optionele-pakketten#upgraden-van-een-versie-vóór-2026113)). |
-| Oranje melding over de zon-forecast | Weergavenaam of typefout ingevuld. | Kopieer het entiteit-ID, beginnend met `sensor.` (stap 5). |
+| Oranje melding over de zon-forecast | Weergavenaam of typefout ingevuld. | Kopieer het entiteit-ID, beginnend met `sensor.` (stap 5). Hoofdletters en spaties (bv. `Sensor .solcast_…` door autocorrectie) haalt de set sinds 2026.11.5 zelf weg. |
+| Melding *zonnepanelen-teller* of *net-teller bestaat niet* (tab Zendure) | Het ingevulde veld wijst niet naar een bestaande sensor. | Vul het juiste entiteit-ID in (stap 4). |
 | Plan laadt veel meer dan verwacht | Zonsensor niet gevonden: die zon telt dan als 0 kWh. | Controleer de melding en stap 5. |
 | Zonproductie en zelfverbruik blijven 0 | Dagteller of vermogenssensor ingevuld. | Gebruik een totaalteller in kWh (stap 4). |
 | Gemiddeld gebruik of zonproductie over 7 dagen veel te hoog | Een sprong in een teller vóór 2026.11.3. | Druk één keer op **Verbruiksgegevens resetten**. |
@@ -274,6 +282,7 @@ Zijn de geleerde gegevens scheef geraakt, bijvoorbeeld door een verkeerde zonnep
 | *Niet terugleveren* grijpt pas in bij een flink negatieve prijs | De marktprijs-sensor is all-in. | Vul een kale marktprijs in bij **Marktprijs sensor** (stap 8). |
 | *"Onderstaand plan is een simulatie"* | De modus staat nog op iets anders. | Kies **Dynamisch NOM + Forecasting** (stap 11). |
 | Plan Tijdlijn blijft op *Loading…* | apexcharts-card of card-mod ontbreekt, of de planner moet nog rekenen. | Installeer beide via HACS en druk op **Herberekenen**. |
+| *Gemeten laadvermogen* veel lager dan je echte laadvermogen | Oude metingen van vóór 2026.11.5 (balanceer-staart, zon van een andere omvormer). | Zie [Veelgestelde vragen](NL-Veelgestelde-vragen#gegevens). |
 
 Meer vragen: [Veelgestelde vragen](NL-Veelgestelde-vragen).
 
@@ -293,9 +302,13 @@ Kies op het tabblad **Zendure** de modus **Dynamisch NOM + Forecasting**. In all
 | **Net import teller (kWh, leeg = automatisch)** | Eigen kWh-teller(s) voor import. Meerdere met een komma worden opgeteld. | Alleen invullen als *Verzamelde gegevens → Net* "Berekend uit vermogen" toont. |
 | **Net export teller (kWh, leeg = automatisch)** | Idem voor export. | Idem. |
 | **Batterij laadmarge %** | Extra buffer bovenop het verwachte batterijgebruik, als percentage van de accucapaciteit (0–50%). Vangt fouten in de voorspelling op. | 10% is een goed midden. Hoger: minder kans op dure inkoop, maar vaker onnodig laden (met verlies). Lager: scherper, meer risico. |
-| **Betrouwbaarheid zonvoorspelling % (0 = 100%)** | De zonvoorspelling wordt met dit percentage vermenigvuldigd. | 80% als je voorspelling vaak te optimistisch is. Laat op 0 als hij goed klopt. |
-| **Niet ontladen in goedkoop dal (accu sparen)** | Houdt de accu vast tijdens een goedkoop dal als er nog uit het net bijgeladen moet worden, en bewaart de lading voor de duurste kwartieren als de accu het niet haalt (zie [Hoe de forecasting werkt](NL-Forecasting-werking#goedkoop-dal-ontladen-vasthouden-optioneel)). De pad-check houdt er rekening mee. | Aan als je prijzen een duidelijk dal en duidelijke pieken hebben. |
-| Knop **Verbruiksgegevens resetten** | Wist het geleerde verbruiksprofiel (per uur en per kwartier) en de historie van 7 dagen (zonproductie, net, accu, gemiddeld gebruik, zelfverbruik; ook EV en HVAC). Met een bevestigingsvenster. | Alleen als de gegevens scheef zijn. De besparing en het gemeten laadvermogen blijven bewaard. |
+| **Betrouwbaarheid zonvoorspelling % (0 = 100%)** | De zonvoorspelling wordt met dit percentage vermenigvuldigd. Geldt voor maanden zonder eigen waarde; is er voor deze maand een waarde, dan toont het dashboard hier *Betrouwbaarheid zonvoorspelling nu (maandwaarde)*. | 80% als je voorspelling vaak te optimistisch is. Laat op 0 als hij goed klopt. |
+| **Betrouwbaarheid per maand tonen** | Toont 12 maandvelden (*Januari % (0 = algemene waarde)* …), de meting van deze maand en **Maandwaarde niet automatisch invullen**. | Aan als de voorspelling per seizoen anders afwijkt. De gemeten waarde wordt na afloop van een maand vanzelf ingevuld, tenzij *niet automatisch* aan staat. |
+| **Niet ontladen in goedkoop dal (accu sparen)** | Houdt de accu vast tijdens een goedkoop dal als er nog uit het net bijgeladen moet worden (zie [Hoe de forecasting werkt](NL-Forecasting-werking#goedkoop-dal-ontladen-vasthouden-optioneel)). De pad-check houdt er rekening mee. | Aan als je prijzen een duidelijk dal en duidelijke pieken hebben. |
+| **Slim vasthouden (lading bewaren voor de duurste kwartieren)** | Haalt de accu het niet, dan bewaart hij zijn lading voor de duurste kwartieren; levert ook niet tussen twee laadslots als bijladen duurder is dan nu inkopen (zie [Slim vasthouden](NL-Forecasting-werking#slim-vasthouden)). | Aan (standaard). |
+| **Kalibratie na dagen (0 = 14)** | Na zoveel dagen zonder 100% laadt de planner de accu één keer vol (zie [Kalibratieladen](NL-Forecasting-werking#kalibratieladen)). | 0 (= 14). Elke 1–2 weken, uiterlijk elke 30 dagen. |
+| **Kalibratieladen uit** | Zet het kalibratieladen uit. | Uit (standaard). |
+| Knop **Verbruiksgegevens resetten** | Wist het geleerde verbruiksprofiel (per uur en per kwartier) en de historie van 7 dagen (zonproductie, net, accu, gemiddeld gebruik, zelfverbruik; ook EV en HVAC). Met een bevestigingsvenster. | Alleen als de gegevens scheef zijn. Wist ook de metingen van het gemeten laadvermogen; de besparing blijft bewaard. |
 
 **Waarom Solcast?** Solcast geeft per half uur een voorspelling (`detailedForecast`). Daarmee weet de planner wanneer de zon je verbruik gaat dekken, en dat gebruiken de pad-check en *Vooraf ontladen*. Zonder detail rekent hij met zonsopkomst + 3 uur. Ook de rij "Zon" in de Plan Tijdlijn heeft de detailvoorspelling nodig.
 
@@ -308,7 +321,6 @@ Onder *Gielz Configuratie (PV)*; zichtbaar met **PV Tonen Op Dashboard**. Hoort 
 | **Niet terugleveren bij negatieve prijs** | Hoofdschakelaar. Aan: bij een negatieve terugleverprijs grijpt de module in. |
 | **PV-export uitschakelen bij negatieve prijzen** | Alleen bij een Zendure met zon-ingangen. Aan: Gielz' *PV Export Uitgeschakeld* gaat aan bij een negatieve prijs, en daarna weer uit. Gaat vanzelf aan als je de hoofdschakelaar aanzet. |
 | **Vooraf ontladen** | De accu maakt vóór een negatief venster ruimte voor het zon-overschot. |
-| **Zonkrediet (%, 0 = 75%)** | Voor welk deel van het verwachte overschot ruimte gemaakt wordt. |
 | **Marktprijs sensor (kale marktprijs incl. btw)** | De marktprijs voor teruglevering. Leeg = de Nord Pool-sensor van Gielz. Ook gebruikt door de besparing. |
 | **Opslag teruglevering (incl. btw)** | Vast bedrag per kWh bij teruglevering; negatief als de leverancier iets inhoudt. |
 | **Bonus teruglevering % (over marktprijs)** | Percentage van de marktprijs dat erbij komt, alleen als die prijs positief is. |
@@ -380,7 +392,7 @@ De besparing telt vanaf het moment dat het pakket draait; eerdere periodes worde
 
 ### Vaste waarden
 
-Bovenaan de planner in `zendure_forecasting.yaml` staan vaste waarden met het voorvoegsel `c_`, met uitleg erbij. Bijvoorbeeld de drempel om te beginnen met laden (0,3 kWh), de minimale grootte van een gat voor de pad-check (15 minuten, 0,2 kWh), hoe snel de verdeling per kwartier volledig meetelt, het standaard zonkrediet en de startwaarden. Je hoeft ze normaal niet aan te passen.
+Bovenaan de planner in `zendure_forecasting.yaml` staan vaste waarden met het voorvoegsel `c_`, met uitleg erbij. Bijvoorbeeld de drempel om te beginnen met laden (0,3 kWh), de minimale grootte van een gat voor de pad-check (15 minuten, 0,2 kWh), hoe snel de verdeling per kwartier volledig meetelt, het zonkrediet zonder ingevulde betrouwbaarheid (75%) en de startwaarden. Je hoeft ze normaal niet aan te passen.
 
 ### Recorder
 

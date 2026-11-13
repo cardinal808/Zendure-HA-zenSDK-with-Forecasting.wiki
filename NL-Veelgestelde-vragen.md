@@ -1,6 +1,6 @@
 # Veelgestelde vragen
 
-*Geldt voor Forecasting 2026.11.3 · gebaseerd op Gielz v20261007*
+*Geldt voor Forecasting 2026.11.5 · gebaseerd op Gielz v20261113*
 
 ## Het plan
 
@@ -26,6 +26,18 @@ Vóór 2026.11.3 telde de planner het verlies dubbel. Sinds 2026.11.3 toetst hij
 **"Nog uit het net laden" toont veel kWh, maar er zijn weinig slots gepland.**
 Dat getal is de energiebalans tot het *overbruggen tot*-moment. Gepland wordt alleen wat loont; de rest koopt het huis direct in, of wordt na middernacht gepland, als de prijzen van de nieuwe dag meetellen.
 
+**De accu ontlaadt 's nachts niet, terwijl de prijs niet laag is.**
+Dat is *vasthouden tussen laadslots* (onderdeel van slim vasthouden). Ligt er later een laadslot en is de prijs nu lager dan dat slot na verlies, dan levert de accu nu niet: wat hij nu levert, moet daar met verlies weer worden bijgeladen. *Prijs nu* op het dashboard legt het uit. Zie [Slim vasthouden](NL-Forecasting-werking#vasthouden-tussen-laadslots).
+
+**De regel Planning zegt "zonder bijladen leeg rond 08:21", maar er is laden gepland.**
+Klopt: die regel rekent bewust zónder bijladen. Hij laat zien hoe groot het tekort zou zijn, en daarna wat er daarom geladen wordt en hoeveel ruimte vrij blijft voor de zon. Het moment waarop de accu mét het plan leeg raakt, staat bij *Plan*.
+
+**Waarom laadt hij de accu ineens tot 100%?**
+Kalibratieladen: de accu heeft 14 dagen (of je eigen drempel) geen 100% gehaald. De Zendure kalibreert en balanceert alleen bij 100%. De regel **Kalibratie** onder *Plan* toont het. Uitzetten met **Kalibratieladen uit**. Zie [Kalibratieladen](NL-Forecasting-werking#kalibratieladen).
+
+**Hoe vaak moet de accu tot 100%?**
+Zendure noemt geen vast interval. Advies: elke 1 tot 2 weken, uiterlijk elke 30 dagen (Gielz' *Laatste Kalibratie* toont tot 28 dagen een duim omhoog). Standaard laadt de planner na 14 dagen.
+
 **Ik heb "Niet ontladen in goedkoop dal" aan, maar in de zomer ontlaadt de accu toch in het dal. Klopt dat?**
 Ja. De accu houdt alleen vast als er nog uit het net bijgeladen moet worden. Redden de accu en de zon het samen, dan zou vasthouden betekenen dat je netstroom koopt terwijl de accu daarna toch weer volloopt met zon. Dat is ook in een dal zonde.
 
@@ -33,12 +45,18 @@ Ja. De accu houdt alleen vast als er nog uit het net bijgeladen moet worden. Red
 Sinds 2026.11.3 houdt *accu leeg* rekening met de zon, slim vasthouden en vooraf ontladen, net als het plan zelf. Zie je dit nog, controleer dan of je het nieuwe dashboard hebt geplakt.
 
 **Ontlaadt vooraf ontladen de accu ook als de zon de accu al kan vullen?**
-Alleen voor het deel dat niet past. Voorbeeld: het venster brengt 8 kWh overschot, met 75% zonkrediet moet er 6 kWh ruimte zijn. Is de accu na de nacht 80% vol (2,2 kWh ruimte bij 11 kWh), dan ontlaadt hij tot ongeveer 45%. Is er al 6 kWh ruimte, of laadt de zon de accu vóór het venster toch weer vol, dan doet hij niets. Zie [Vooraf ontladen](NL-Forecasting-werking#vooraf-ontladen-voor-negatieve-prijzen-optioneel).
+Alleen voor het deel dat niet past. Voorbeeld: het venster brengt 8 kWh overschot; zonder ingevulde betrouwbaarheid telt dat voor 75%, dus moet er 6 kWh ruimte zijn. Is de accu na de nacht 80% vol (2,2 kWh ruimte bij 11 kWh), dan ontlaadt hij tot ongeveer 45%. Is er al 6 kWh ruimte, of laadt de zon de accu vóór het venster toch weer vol, dan doet hij niets. Zie [Vooraf ontladen](NL-Forecasting-werking#vooraf-ontladen-voor-negatieve-prijzen-optioneel).
 
 ## Gegevens
 
 **De verbruikslijn in de tijdlijn is een vlakke lijn.**
-Het verbruiksprofiel wordt nog geleerd. Per uur van de dag zijn 3 werkdag- of 2 weekendmetingen nodig. Tot dan rekent hij met je gemiddelde dagverbruik.
+Het verbruiksprofiel wordt nog geleerd. Per uur van de dag zijn 3 werkdag- of 2 weekendmetingen nodig. Tot dan rekent hij met je gemiddelde dagverbruik. Het profiel per weekdag heeft 3 weken nodig om volledig mee te tellen; tot dan wordt het gemengd met werkdag of weekend.
+
+**Gemeten laadvermogen staat veel lager dan mijn echte laadvermogen.**
+Tot 2026.11.5 telden ook de balanceer-staart aan het eind van een lading en, met zon van een andere omvormer, laden uit zon mee. De planner plant dan te veel kwartieren. Oude metingen vallen binnen 14 dagen weg. Sneller: Ontwikkelhulpmiddelen → Acties, `recorder.purge_entities` met `entity_id: sensor.forecast_netladen_vermogen` en `keep_days: 0`, en ongeveer 15 seconden later `statistics.reload`. Tot de volgende netlading rekent de planner met je ingestelde laadvermogen.
+
+**Hoe weet ik welke betrouwbaarheid de planner nu gebruikt?**
+Met een maandwaarde ingevuld toont *Forecasting Configuratie (Basis)* *Betrouwbaarheid zonvoorspelling nu (maandwaarde)*. Het attribuut `betrouwbaarheid_bron` van `sensor.zendure_forecast_plan` zegt *Maand (nov)*, *Algemeen* of *Niet ingevuld (100%)*.
 
 **De netcijfers bij Verzamelde gegevens wijken af van het energiedashboard.**
 Kijk naar de bron achter "Net". Staat daar *P1-meter (kWh-tellers)* of je eigen tellers, dan zijn de cijfers gelijk aan die van het energiedashboard, behalve de eerste week na een update: de oude waarden lopen dan nog uit het 7-daagse venster. Staat er *Berekend uit vermogen*, dan is je P1-meter niet herkend. Vul dan je eigen kWh-tellers in bij *Forecasting Configuratie (Basis)* (zie [Configuratie](NL-Configuratie#eigen-net-tellers-alleen-als-nodig)).
@@ -83,7 +101,7 @@ Kijk in de [changelog](https://github.com/cardinal808/Zendure-HA-zenSDK-with-For
 Het dashboard staat in Home Assistant zelf; een herstart werkt het niet bij. Plak het nieuwe dashboard via **Dashboard bewerken → Raw configuratie-editor**.
 
 **De Plan Tijdlijn blijft op "Loading…" staan.**
-- Na het herladen van de sjabloon-entiteiten rekent de planner pas bij de volgende minuut. Druk op **Herberekenen** of wacht even.
+- Na het herladen van de sjabloon-entiteiten rekent de planner pas bij het volgende kwartier. Druk op **Herberekenen** of wacht even.
 - Controleer of `sensor.zendure_forecast_grafiek` het attribuut `tijdlijn` heeft (Ontwikkelhulpmiddelen → Statussen).
 - Controleer of apexcharts-card en card-mod geïnstalleerd en bijgewerkt zijn.
 

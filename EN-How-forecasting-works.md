@@ -1,6 +1,6 @@
 # How the forecasting works
 
-*Applies to Forecasting 2026.11.3 · based on Gielz v20261007*
+*Applies to Forecasting 2026.11.5 · based on Gielz v20261113*
 
 The mode **Dynamic Smart Matching + Forecasting** works like Dynamic Smart Matching (zero on the meter), with one difference: the battery charges from the grid **only as much as needed** and only at the **moments when it pays off**. To do so, the planner looks at your solar forecast, your own usage and the electricity prices of today and tomorrow.
 
@@ -10,19 +10,20 @@ The mode **Dynamic Smart Matching + Forecasting** works like Dynamic Smart Match
 
 ## The planner
 
-The planner (`sensor.zendure_forecast_plan`) recalculates **every minute**, and immediately after a change in settings, prices or state of charge. The **Recalculate** button on the dashboard forces a new calculation.
+The planner (`sensor.zendure_forecast_plan`) recalculates **every quarter hour** (right after the price change), and immediately after a change in settings, prices or state of charge. That way charging also stops right away when the battery is full. The **Recalculate** button on the dashboard forces a new calculation.
 
 Each calculation goes through these steps:
 
 1. **How much energy is needed?**
    - Until when does today's plan run? That is the *bridge until* moment (on the dashboard: *Today's plan runs until*): tomorrow's cheapest charging moment or, if there will be enough sun tomorrow, 2 hours after sunrise.
-   - How much do you use in that time? That comes from your **usage profile per hour** (workday or weekend) or, while that is still being learned, from your average daily usage.
-   - How much of it does the sun cover directly, and how much solar surplus goes to the battery?
+   - How much do you use in that time? That comes from your **usage profile per hour** (per weekday, blended with workday or weekend) or, while that is still being learned, from your average daily usage.
+   - How much of it does the sun cover directly, and how much solar surplus goes to the battery? The solar forecast first goes through the [reliability](#solar-forecast-reliability-per-month) (per month or general).
 2. **What is the target?** The expected battery usage plus the **charge margin**, at most a full battery. In scenario B (see below): as full as possible.
 3. **How much from the grid?** The target minus what is already in the battery, minus the expected solar to the battery, corrected for charging loss. This is the *energy balance*.
 4. **When to charge?** The cheapest price slots that pass the **efficiency filter** and the **minimal spread**. Whatever does not pass, the house later buys directly from the grid: that is then cheaper than storing it first.
-5. **Path check:** when does the battery run empty, and which expensive quarter hours still follow? It plans charge slots before those quarter hours. Once tomorrow's prices are known, it also looks past the night, until tomorrow's sun covers usage.
+5. **Path check** (the **Planning** line on the dashboard): when does the battery run empty, and which expensive quarter hours still follow? It plans charge slots before those quarter hours. Once tomorrow's prices are known, it also looks past the night, until tomorrow's sun covers usage.
 6. **Pre-discharge** (optional): when a window with negative feed-in prices and solar surplus is coming, it makes room in the battery beforehand.
+7. **Calibration charging:** if the battery has not reached 100% for a long time, it charges it full once (see [Calibration charging](#calibration-charging)).
 
 The planned slots are merged into **charge blocks** (attribute `charge_blocks`): per block the day, start and end, the number of minutes, about how many kWh and the average price. For a block that is already running, `minutes` is the remaining time and `running` is true. The dashboard shows them as *Charge today HH:MM–HH:MM*.
 
@@ -57,7 +58,7 @@ Both tests apply to every charging moment: today's charge slots, the path check,
 
 ### Path check
 
-A total energy balance says nothing about **timing**. The battery can be empty in the evening or morning while the sun only covers usage hours later. In that *gap* the house buys power, often at the morning or evening peak. The path check:
+On the dashboard the result of the path check is called **Planning** (up to 2026.11.5: *Path check*). A total energy balance says nothing about **timing**. The battery can be empty in the evening or morning while the sun only covers usage hours later. In that *gap* the house buys power, often at the morning or evening peak. The path check:
 
 1. calculates when the battery runs **empty** (with your usage per quarter hour, see [What the planner learns](#what-the-planner-learns)); the charge margin counts, so the battery counts as empty once only the margin is left;
 2. looks from there until **the sun covers usage** (from the Solcast detailed forecast, otherwise 3 hours after sunrise) or until the end of the *horizon* (see below), whichever comes first;
@@ -81,7 +82,7 @@ This way an expensive morning peak already counts in the afternoon. If charging 
 
 When looking ahead, today's sun counts towards the moment the battery runs empty (direct usage and surplus to the battery). The energy balance (bridge, scenario A/B) does not change.
 
-With **Hold discharge in cheap dip** on, the path check assumes the battery supplies nothing in those dips: the battery then runs empty later and less charging is needed. The dip is determined per day.
+With **Hold discharge in cheap dip** or **Smart hold** on, the path check assumes the battery supplies nothing in those dips: the battery then runs empty later and less charging is needed. The dip is determined per day.
 
 The attributes `pathcheck_horizon`, `pathcheck_beyond_night` and `pathcheck_solar_covers_tomorrow_from` show how far it looks. *Plan today* then shows *beyond the night*.
 
@@ -99,9 +100,15 @@ If no grid charging is needed, because the battery and the sun make it together,
 
 ### Smart hold
 
-With the same switch on, the planner does one more thing: if the battery will not last until the end of the gap (solar coverage or end of the horizon) and no charge moment is planned any more, its charge goes to the **most expensive quarter hours**. The battery holds as long as the price now is at least €0.01 below the *threshold price*: the cheapest quarter the battery still covers. Holding costs no extra loss (the energy comes out later just the same), so it pays off whenever the price now is lower.
+A switch of its own, **Smart hold**, on by default (up to 2026.11.5 it depended on *Hold discharge in cheap dip*). If the battery will not last until the end of the gap (solar coverage or end of the horizon) and less than 0.5 kWh of grid charging is planned before that end, its charge goes to the **most expensive quarter hours**. A small planned top-up counts towards what the battery can deliver. The battery holds as long as the price now is at least €0.01 below the *threshold price*: the cheapest quarter the battery still covers. Holding costs no extra loss (the energy comes out later just the same), so it pays off whenever the price now is lower.
 
 **Example.** At 14:30 the battery is at 25%, the price now is €0.46 and from 16:30 €0.50. The battery will not last until the morning. It then holds until 16:30 and delivers in the more expensive hours. At 70% that is not needed and it discharges as normal.
+
+#### Hold between charge slots
+
+Part of smart hold. If a charge slot is planned later and the price now is lower than that slot after charge and discharge losses (slot price / efficiency), the battery does not deliver now: what it delivers now would have to be charged back there with loss. Buying directly is cheaper then.
+
+**Example.** It is 00:45, the price is €0.327. A charge block is planned at 02:30 at €0.298 on average. After losses (efficiency 85.6%) a kWh from that block costs €0.348. Delivering now and topping up later is therefore more expensive than buying now: the battery holds until the charge block. The attribute `between_charge_hold` is then on, and *Price now* on the dashboard explains it.
 
 ### Pre-discharge ahead of negative prices (optional)
 
@@ -112,13 +119,13 @@ Needs: the mode *Dynamic Smart Matching + Forecasting*, a detailed solar forecas
 How it works:
 
 1. The planner looks for the next **window** with a negative feed-in price in which the sun supplies more than the house uses.
-2. It estimates the **solar surplus** in that window and takes the **solar credit** (75% by default) of it as the target: that much room must be in the battery at the start of the window.
+2. It estimates the **solar surplus** in that window and takes it as the target: that much room must be in the battery at the start of the window. If you have filled in a [reliability](#solar-forecast-reliability-per-month) (per month or general), the surplus counts in full, because the correction is already in the forecast. Otherwise it counts for 75% (*solar credit*).
 3. To get there it discharges, only for the house (no export), in the **most expensive quarter hours before the window**. Holding (cheap dip, smart hold) is dropped there. If it cannot reach the target even by discharging everywhere, it discharges in all quarters.
 4. Grid charging before the window only stays if it fits within the room (cheapest slots first), for example charging at night for an expensive morning peak.
 
-**Example.** Tomorrow between 12:00 and 15:00 the feed-in price is negative. Solcast expects 8 kWh solar surplus in that window. With a 75% solar credit there must be 6 kWh of room in the battery at 12:00. After the night the battery is 80% full (8.8 kWh of 11 kWh), so there is only 2.2 kWh of room. The planner therefore discharges in the most expensive morning quarters, so the battery is at about 45% at 12:00. In the window the sun fills it up again.
+**Example.** Tomorrow between 12:00 and 15:00 the feed-in price is negative. Solcast expects 8 kWh solar surplus in that window. Without a filled-in reliability (75%) there must be 6 kWh of room in the battery at 12:00. After the night the battery is 80% full (8.8 kWh of 11 kWh), so there is only 2.2 kWh of room. The planner therefore discharges in the most expensive morning quarters, so the battery is at about 45% at 12:00. In the window the sun fills it up again.
 
-You set the **solar credit** with **Solar credit (%, 0 = 75%)**. Higher = discharge deeper and more room for the sun. Lower = more cautious, for when the forecast is often too optimistic: if the sun disappoints, you emptied the battery for nothing and buy the rest in the window (at a negative price that costs little or even pays).
+The *Solar credit* setting no longer exists since 2026.11.5. If your forecast is often too optimistic, fill in the reliability: it corrects the whole planner, pre-discharge included. If the sun still disappoints, you emptied the battery for nothing and buy the rest in the window (at a negative price that costs little or even pays).
 
 Limits:
 
@@ -130,7 +137,9 @@ Limits:
 
 ### Battery empty on the dashboard
 
-*Plan today* and the path check line show when the battery runs empty. That moment takes the sun, smart hold and pre-discharge into account, just like the plan itself. If the battery keeps its charge for the morning peak, it therefore does not say "empty at 21:20".
+*Plan today* shows when the battery runs empty. That moment takes the sun, smart hold and pre-discharge into account, just like the plan itself. If the battery keeps its charge for the morning peak, it therefore does not say "empty at 21:20".
+
+The **Planning** line shows something else: when the battery would be empty **without topping up**, so the start of the shortfall the path check charges for (attribute `pathcheck_gap_start`). Then: what the house would buy until the end of the shortfall (and how much of it expensive), what is charged for it, and how much room stays free for the sun. For example: *Planning: without topping up, the battery is empty today around 08:21. Until tomorrow 01:45 the house would then buy 9.5 kWh, of which 7.9 kWh expensive (avg. €0.428). So 5.5 kWh charging 02:30–05:00 (10 quarter hours); 3.7 kWh of room stays free for the sun.*
 
 ## States
 
@@ -145,20 +154,23 @@ Limits:
 
 While charging, the threshold to continue (0.05 kWh) is lower than the threshold to start (0.3 kWh). That way it does not keep switching on and off around the boundary.
 
+**Charging check.** If charging is still running while the planner has not said *Charging* for a minute (for example after a Home Assistant restart in the middle of a charge slot), the automation stops charging and returns to Smart Matching. The logbook then shows *Dynamic Smart Matching + Forecasting charging still running, but there is no charge slot*. Gielz's own check (*Dynamic charging running status is incorrect*) does not apply in this mode: the planner chooses its own charge slots, also outside Gielz's cheapest period.
+
 ## What the planner learns
 
 | Data | Source | When usable |
 |---|---|---|
 | **Daily usage** | Import − export + solar production − battery charge + battery discharge, over the available history (max. 7 days) | From about 2 hours after installation; more accurate every day. The first 2 hours a starting value of 8 kWh applies. |
-| **Usage profile per hour** | Every full hour the usage of the past hour, as a moving average per hour of the day, separately for workdays and weekends | Per hour after 3 workday or 2 weekend measurements; until then blended with the day average (1 of 3 measurements = one third profile, two thirds day average). After that each new measurement counts for 10% on workdays (memory about 2 weeks) and 20% at weekends (about 2.5 weeks, as there are fewer weekend days). |
+| **Usage profile per hour** | Every full hour the usage of the past hour, as a moving average per hour of the day, separately for workdays and weekends, and also per weekday (Monday to Sunday) | Per hour after 3 workday or 2 weekend measurements; until then blended with the day average (1 of 3 measurements = one third profile, two thirds day average). After that each new measurement counts for 10% on workdays (memory about 2 weeks) and 20% at weekends (about 2.5 weeks, as there are fewer weekend days). **Per weekday:** each hour of a weekday comes by once a week; until there are 3 measurements, the planner blends it with the workday or weekend profile (1 measurement = one third). That way it sees, for example, a regular work-from-home day. |
 | **Spread per quarter hour** | Every quarter hour the usage of the past quarter. Once all four quarters of an hour are measured, it learns how usage is spread within that hour (e.g. cooking from half past five), separately for workdays and weekends. The total per hour still comes from the hourly profile. | Learns slowly (5% per measurement on workdays, 10% at weekends), so cooking or a washing machine once does not shift it. Counts gradually: fully after 10 workdays or 5 weekend days. Hours with less than 0.1 kWh do not count. |
 | **Solar self-consumption** | Solar production − export from solar − charging from solar | Day 1 as a percentage of production; from 1 day of history in kWh per day. Until the first solar production: 30%. |
 | **Solar production** | The **increase** of your solar panel counter, every quarter hour. Jumps (a different sensor, a counter briefly reporting 0, a replaced inverter) do not count. | Immediately. |
 | **Grid import and export** | The kWh counters of your grid meter (detected automatically or entered yourself), recorded every quarter hour | Immediately. Without a counter: calculated from power. |
-| **Charging power** | Measured during grid charging; the sensor keeps its last measurement, also after a restart. | After a few charging sessions. If the measured power is lower than the configured one, the planner uses it. |
+| **Charging power** | The Zendure's charging power while *Dynamic charging running* is on (grid charging by Forecasting or Gielz), above 300 W and up to 10% below the maximum state of charge (the balancing tail at the end does not count). Median over 14 days; keeps its last measurement, also after a restart. | After a few charging sessions. If the measured power is lower than the configured one, the planner uses it. |
 | **Efficiency** | Gielz's total RTE | Immediately, once the total RTE is between 60% and 100%. |
+| **Solar reliability per month** | Every day at 23:58 the actual solar (solar counter) against the forecast of the day before (`sensor.forecast_solar_month_measurement`) | After a month ends, with at least 10 days and 5 kWh forecast; fills in the value for next year (see [below](#solar-forecast-reliability-per-month)). |
 
-**History:** the number of days of history is the largest coverage of solar production, grid import and battery charging. Without solar panels the history of the other counters counts. If a 7-day sensor is briefly unavailable (for example right after a restart), the planner uses the previous value; the source then says *partly previous values*.
+**History:** the number of days of history is the largest coverage of solar production, grid import and battery charging. Without solar panels the history of the other counters counts. If a 7-day sensor is briefly unavailable (for example right after a restart), the planner uses the previous value; the source then says *partly previous values*. If the solar counter is empty or does not exist, the profile keeps learning with 0 solar production.
 
 **What does not count as usage:**
 
@@ -171,7 +183,35 @@ The spread per quarter hour is used where the planner works per price slot: sola
 
 Holidays: if you have the Workday integration (`binary_sensor.workday_sensor`), it decides what a workday is. Otherwise Monday to Friday counts as a workday.
 
-**Starting over:** the **Reset usage data** button (Forecasting Configuration (Basic)) clears the usage profile and the 7-day history. The planner then first uses starting values and learns everything again. The savings and the measured charging power are kept.
+**Starting over:** the **Reset usage data** button (Forecasting Configuration (Basic)) clears the usage profile and the 7-day history. Since 2026.11.5 it also clears the measured charging power readings. The planner then first uses starting values and learns everything again. The savings are kept.
+
+## Solar forecast reliability per month
+
+A solar forecast is off by a different amount per season: in winter often too optimistic (low sun, snow, fog), in summer better. That is why you can set the reliability per month.
+
+- Turn on **Show reliability per month** (Forecasting Configuration (Basic)). You then see 12 month fields (0–150%), this month's measurement and the switch **Do not fill in the monthly value automatically**.
+- The planner multiplies the solar forecast by the value of the **current month**. If that is 0, the general field **Solar forecast reliability %** (0 = 100%) applies. If a month value is filled in, the dashboard shows the reliability that applies now instead of the general field.
+- **Measuring and filling in:** `sensor.forecast_solar_month_measurement` counts every day at 23:58 the actual solar (the increase of your solar counter) against what the *Solar tomorrow sensor* forecast the evening before. The state is the ratio this month (%). After the month ends (at least 10 days and 5 kWh forecast, result between 10% and 150%) an automation fills that value into the field of that month, for next year. To keep your own values, turn on **Do not fill in the monthly value automatically**.
+
+**Example.** In November 2026 Solcast forecast 80 kWh in total, your panels produced 48 kWh. On 1 December, November is set to 60%. In November 2027 the planner then uses 60% of the forecast.
+
+The planner attributes `reliability_pct` and `reliability_source` (*Month (nov)*, *General* or *Not filled in (100%)*) show which value applies now.
+
+## Calibration charging
+
+The Zendure calibrates the state of charge and balances the battery cells when the battery reaches **100%**. With the forecasting the battery only charges what is needed, so in winter it rarely reaches 100%. Gielz's sensor *Zendure Last Calibration (Days)* counts how long ago that was.
+
+| Days since the last calibration | What the planner does (threshold 14) |
+|---|---|
+| 0–6 | Nothing. |
+| 7–13 | Waits for the sun: if the sun fills the battery today or tomorrow, it does nothing. |
+| 14 and more | Charges the battery once to 100% from the grid, in the cheapest quarter hours of today and tomorrow. |
+
+- Calibration charging bypasses the **efficiency filter and the minimum spread**: it is maintenance, not saving. Cost: usually a few tens of cents each time.
+- As soon as Gielz sees a new calibration (*Last Calibration* at 0 days), it stops by itself.
+- If Gielz's *Max. State Of Charge* is below 100%, the dashboard says so; the planner does not change that setting itself.
+- *Plan today* shows the **Calibration** line with the number of days and what the planner does. Attributes: `calibration_status`, `calibration_days`, `calibration_threshold`, `calibration_extra_kwh`.
+- Settings: **Calibration after days** (0 = 14) and **Calibration charging off** in Forecasting Configuration (Basic). Advice: every 1 to 2 weeks, at most every 30 days.
 
 ## No export at a negative price
 

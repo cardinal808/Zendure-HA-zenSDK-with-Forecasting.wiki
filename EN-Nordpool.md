@@ -1,6 +1,6 @@
 # Nord Pool sensors
 
-*Applies to Forecasting 2026.11.3 · optional package `zendure_nordpool_global.yaml` (NL: `zendure_nordpool.yaml`)*
+*Applies to Forecasting 2026.11.5 · optional package `zendure_nordpool_global.yaml` (NL: `zendure_nordpool.yaml`)*
 
 With a dynamic contract you pay more than the market price for **supply**: energy tax, your supplier's markup and VAT. For **export** you usually only get the market price (with or without VAT). The set therefore needs two prices:
 

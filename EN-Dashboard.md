@@ -1,6 +1,6 @@
 # Dashboard
 
-*Applies to Forecasting 2026.11.3 · based on Gielz v20261007*
+*Applies to Forecasting 2026.11.5 · based on Gielz v20261113*
 
 The forecasting adds the following to Gielz's dashboard:
 
@@ -16,14 +16,15 @@ The forecasting sections can be shown or hidden with **Show Forecasting On Dashb
 
 - **State** (`sensor.zendure_forecast_plan`): Charging, Waiting, Not needed, Not favorable, No prices or No battery data. See [states](EN-How-forecasting-works#states).
 - **Grid charge**: how many kWh still need to be charged from the grid today.
-- **Recalculate**: forces a new calculation right away; otherwise it happens every minute.
+- **Recalculate**: forces a new calculation right away; otherwise it happens every quarter hour (and on changes in settings, prices or state of charge).
 
-A blue notice means the mode *Dynamic Smart Matching + Forecasting* is not active: the plan is then a simulation. An orange notice means a solar forecast sensor is missing; that solar then counts as 0 kWh.
+A blue notice means the mode *Dynamic Smart Matching + Forecasting* is not active: the plan is then a simulation. An orange notice means a solar forecast sensor is missing; that solar then counts as 0 kWh. A notice also appears when the solar counter or an own grid counter does not point to an existing sensor.
 
 ## The plan
 
 - **Scenario**: A (bridge) or B (as full as possible), and whether tomorrow's prices are known yet.
 - **Plan**: the plan in plain language: what is happening now, the next charge block (when, how long and how much), or why charging does not pay off now, and what happens after midnight or after 14:00. If a charge block is already running, its line shows the remaining time (*4 minutes left*). With pre-discharge or the [EV package](EN-EV) it also says what happens for that.
+- **Calibration**: how many days ago the battery reached 100% and what the planner does: waiting for the sun, charging to 100% planned, or a notice when *Max. State Of Charge* is below 100%. See [Calibration charging](EN-How-forecasting-works#calibration-charging).
 
 ### Today
 
@@ -31,9 +32,9 @@ A blue notice means the mode *Dynamic Smart Matching + Forecasting* is not activ
 - **Today's plan runs until**: the start of tomorrow's cheap hours (or 2 hours after sunrise if enough sun is coming). After that it plans again with tomorrow's prices.
 - **Expected usage until end of bridge (after direct solar)**: what the house needs until then, after the solar used directly. The battery and the planned charging cover the expensive hours; the house buys the rest directly from the grid.
 - **Expected solar to battery**: solar surplus the battery can still take; in brackets the solar still expected and the part used directly.
-- **Price now**: the price at this moment. If the battery is holding now (cheap dip or smart hold), it says so.
+- **Price now**: the price at this moment. If the battery is holding now (cheap dip, smart hold or between two charge slots), it says so, with the reason.
 - **Charge from the grid**: how many kWh are planned, at what power and the estimated cost, or *nothing planned*. If the energy balance is larger than what is planned, it explains why the rest is not stored: buying directly from the grid is then cheaper.
-- **Path check**: only when there is a gap: when the battery runs empty, until when it looks (with *beyond the night* when it looks until tomorrow morning), whether and from when the sun covers usage, how many kWh are bought in the gap, how much of that in expensive quarters, and how many charge slots are planned for it.
+- **Planning** (up to 2026.11.5 *Path check*): only when there is a shortfall. When the battery would be empty **without topping up**, until when the shortfall runs, how many kWh the house would then buy and how much of it expensive (with the average price), what is charged for it (kWh, times, number of quarter hours) and how much room stays free for the sun. See [Battery empty on the dashboard](EN-How-forecasting-works#battery-empty-on-the-dashboard).
 - **Charge today HH:MM–HH:MM**: one line per charge block (adjacent slots merged): how many minutes, about how many kWh and the average price.
 
 ### Tomorrow
@@ -42,7 +43,7 @@ A blue notice means the mode *Dynamic Smart Matching + Forecasting* is not activ
 - **Cheapest hours tomorrow vs. today**: the price difference. Positive = tomorrow more expensive (scenario B).
 - **Solar tomorrow**: expected solar (after the reliability correction), how much of it is used directly and how much goes to the battery.
 - **Expected usage tomorrow (after direct solar)**: how much of it comes from the battery (in the expensive quarter hours) and how much the house buys directly from the grid, because in those hours that is cheaper than storing first.
-- **Estimated grid charge tomorrow**: how much will probably be charged from the grid tomorrow for the expensive quarter hours, or *nothing*. Below it one **Charge tomorrow** line per charge block, with minutes, kWh and average price. The same blocks show as green charging in the Plan Timeline. Indicative: the real plan for tomorrow is made after midnight.
+- **Estimated grid charge tomorrow**: how much will probably be charged from the grid tomorrow for the expensive quarter hours, or *nothing*. Below it one **Charge tomorrow** line per charge block, with minutes, kWh and average price. The same blocks show as blue charging in the Plan Timeline. Indicative: the real plan for tomorrow is made after midnight.
 
 ## Collected data (last 7 days)
 
@@ -57,7 +58,7 @@ A separate card below the plan.
 | **Average usage** | Your daily usage, with the source and how many days of history. *Partly previous values* means a 7-day sensor was briefly unavailable. Without the car and the (not allowed) AC, with the EV and HVAC packages. |
 | **Direct solar usage** | Directly used solar in kWh per day, and the applied percentage for today and tomorrow. |
 | **Efficiency** | Charging, discharging and combined (round trip), with the source (total RTE). |
-| **Usage per hour** | Whether the profile is used yet, the expected usage for the next 24 hours, how many of the 48 hours (24 workday + 24 weekend) have been learned, and the last measurement. |
+| **Usage per hour** | Whether the profile is used yet, the expected usage for the next 24 hours, how many of the 48 hours (24 workday + 24 weekend) have been learned, how many hours have been learned per weekday, and the last measurement. |
 | **Usage per quarter** | How far the spread within the hour has been learned, and the last quarter-hour measurement. |
 
 ## Usage Profile
@@ -66,14 +67,14 @@ In the second section (below Import | Export). Bar chart with your average usage
 
 ## Plan Timeline
 
-In the first column below PV, as one card (needs apexcharts-card and card-mod). Four rows on one time axis, 36 hours ahead, with a dotted line for now. Hover over a row for the values.
+In the first column below PV, as one card (needs apexcharts-card and card-mod). Four rows on one time axis, 36 hours ahead, with a dotted line for now. The time axis shows a label every 3 hours (03:00, 06:00 …); midnight shows as the day name, with a dotted line in all four rows. Hover over a row for the values.
 
 | Row | What you see |
 |---|---|
-| **Price €/kWh** | Colours as in Gielz: **green = planned charging**, red = expensive (Gielz's most expensive periods), grey = other, light grey = price not known yet (today's pattern). |
+| **Price €/kWh** | **Blue = planned grid charging**, red = expensive (Gielz's most expensive periods), grey = other, light grey = price not known yet (today's pattern). |
 | **Solar and usage** | Yellow columns: expected solar. Line: expected usage (from the profile). |
-| **Battery and state of charge** | Blue = charging from the grid, yellow = charging from solar, orange = discharging. White line = expected state of charge. |
-| **Grid** | Purple = import, grey = export. |
+| **Battery and state of charge** | Blue = charging from the grid, yellow = charging from solar, orange = discharging. White line = expected state of charge, on its own axis with 0% on the zero line of the kW columns. |
+| **Grid** | Blue = battery charging from the grid, purple = house from the grid, grey = export. |
 
 The timeline is a forecast. Tomorrow's charging is indicative, the dip hold is not included, and solar only appears with a Solcast detailed forecast.
 

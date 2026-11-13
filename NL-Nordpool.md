@@ -1,6 +1,6 @@
 # Nord Pool-sensoren
 
-*Geldt voor Forecasting 2026.11.3 · optioneel pakket `zendure_nordpool.yaml` (Global: `zendure_nordpool_global.yaml`)*
+*Geldt voor Forecasting 2026.11.5 · optioneel pakket `zendure_nordpool.yaml` (Global: `zendure_nordpool_global.yaml`)*
 
 Bij een dynamisch contract betaal je voor **levering** meer dan de marktprijs: energiebelasting, de opslag van je leverancier en btw. Voor **teruglevering** krijg je meestal alleen de marktprijs (met of zonder btw). De set heeft daarom twee prijzen nodig:
 
